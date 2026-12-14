@@ -1,0 +1,65 @@
+# Media-optimization Build profile (YAML project contract)
+# Paths are relative to the repository root unless absolute.
+
+project:
+  id: media-opt-demo
+  description: >
+    Media optimization Design→Build worklists for Hamilton Vantage.
+    Samples get 4 replicates on one plate; controls appear on every plate; row B reserved.
+
+inputs:
+  design: input/design.csv
+  stock_high: input/stock_high_S1.csv
+  stock_low: input/stock_low_S1.csv
+
+outputs:
+  directory: output
+  layout_directory: input
+  design_assigned: input/design_assigned.csv
+  plate_pattern: input/plate{k}.csv
+  plate_maps: input/plate_maps.txt
+  worklist_pattern: output/transfer_instructions_plate{k}.csv
+  optimized_pattern: output/transfer_instructions_plate{k}_optimized.xlsx
+  manifest: output/run_manifest.json
+
+params:
+  well_volume: 1500                 # final volume per well (µL)
+  fixed_base_volume: 450.0          # 30 % hand-loaded later: 150 culture + 150 fixed components + 150 trace metals
+  source_well_volume: 200000        # each stock is its own 200 mL reservoir plate
+  dead_volume: 30000               # unusable volume per reservoir (user, 2026-12-04) → 170 mL usable
+  min_transfer_volume: 10.0
+  max_tip_volume: 1000
+  culture_factor: 100
+  source_columns: 12
+  high_plate_name: high_S1
+  low_plate_name: low_S1
+  # OQ-7 / OQ-9: prefer budget fit; sub-min allowed and flagged; remaining wells exclude+flag
+  stock_selection: budget
+  allow_sub_min_transfers: true
+  hard_min_transfer_volume: 1.0
+  # 13 source plates: 6 HIGH + 6 LOW reservoirs (one per component) + 1 water reservoir
+  source_layout: reservoir_per_stock
+  reservoir_plate_name: "{tier}_{component}"   # internal; physical deck names become S1_high_Phosphates … S13_water
+  # Overfill approvals are per design. MPOB_027 (approved 2026-12-04) belonged to the ART2/MPOB design,
+  # which was replaced by the gpCAM 70-design table on 2026-12-04 (user); no overfill approved for it.
+  overfill_conditions: []
+  max_overfill_pct: 2.0
+  # Three robot runs by tip class (user, 2026-12-04): <=50, 50.1–300, 300.1–1000 µL
+  tip_ranges_uL: [[0, 50], [50, 300], [300, 1000]]
+
+layout:
+  replicates: 4
+  seed: 42
+  rows_reserved:
+    - B
+  # plate_groups [MPOB, ART2] removed 2026-12-04: the gpCAM design (GP_01–GP_70) is a single group.
+  # Controls (ctrl_media, MP_succinate) still go on every plate.
+
+limitations:
+  - Hamilton Vantage optimized XLSX only (no other liquid-handler exporters).
+  - Every stock is its own 200 mL reservoir (30 mL dead) — S1–S6 HIGH, S7–S12 LOW, S13 water; overflow opens S14+; no refill assumed.
+  - fixed_base_volume is hand-loaded and not pipetted by the robot — re-confirm per run.
+  - Instrument/equipment catalog and prefer/avoid rules are not enforced in this profile (Phase 2).
+  - Design-of-Experiments / recipe optimization is out of scope; design.csv is an input.
+  - Every destination well's pipetted volume must fit in well_volume − fixed_base_volume;
+    aggressive LHS corners may fail Stage 2 until design or stocks are adjusted.

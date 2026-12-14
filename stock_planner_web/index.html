@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stock concentration planner</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b24;
+    --panel-2: #1c2230;
+    --line: #2a3344;
+    --text: #e6edf6;
+    --muted: #8fa3bf;
+    --accent: #6aa7ff;
+    --accent-2: #ffb86b;
+    --good: #7ee787;
+    --bad:  #ff7b72;
+    --warn: #f0b740;
+    --low:  #6aa7ff;
+    --high: #ffb86b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+  a { color: var(--accent); }
+  header.app {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: .85rem 1.25rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem;
+  }
+  header.app h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  header.app .right { margin-left: auto; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .params { display: flex; gap: .9rem; flex-wrap: wrap; align-items: flex-end; }
+  .params label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); max-width: 14rem; line-height: 1.25; }
+  .params input { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: .35rem .5rem; width: 6.5rem; font: inherit; margin-top: .15rem; }
+  button {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 5px;
+    padding: .4rem .7rem; cursor: pointer; font: inherit;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+  button.danger  { color: var(--bad); border-color: var(--bad); }
+  main { padding: 1rem 1.25rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 1rem; }
+  .global-warn { background: rgba(240,183,64,.1); border: 1px solid var(--warn); padding: .5rem .75rem; border-radius: 6px; margin-bottom: .75rem; color: var(--warn); font-size: 13px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: .9rem 1rem; margin-bottom: 1rem;
+  }
+  .card-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+  .card-head .num { color: var(--accent); font-weight: 700; font-size: 1.02rem; font-variant-numeric: tabular-nums; min-width: 1.5rem; }
+  .card-head input.name { background: transparent; border: none; color: var(--text); font-weight: 600; font-size: 1.02rem; padding: 0; width: 14rem; outline: none; }
+  .card-head input.name:focus { border-bottom: 1px solid var(--accent); }
+  .card-head .units { color: var(--muted); font-size: 12px; }
+  .card-head .remove { margin-left: auto; }
+
+  .grid {
+    display: grid; gap: .6rem 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    margin-bottom: .65rem;
+  }
+  .grid label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .grid input { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: .35rem .5rem; font: inherit; }
+
+  .stocks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .35rem 0 .75rem; }
+  .stock {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: .55rem .7rem;
+  }
+  .stock h4 { margin: 0 0 .25rem; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .stock .low h4  { color: var(--low); }
+  .stock .high h4 { color: var(--high); }
+  .stock .value { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+  .stock input[type=range] { width: 100%; }
+  .stock .reach { color: var(--muted); font-size: 12px; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+
+  .bar-wrap { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: .6rem .7rem; }
+  .bar-wrap .legend { display: flex; gap: 1rem; font-size: 12px; color: var(--muted); margin-bottom: .4rem; align-items: center; }
+  .legend .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+  .legend .sw.low  { background: var(--low); }
+  .legend .sw.high { background: var(--high); }
+  .legend .sw.gap  { background: var(--bad); }
+  .legend .sw.target { background: transparent; border: 2px solid var(--text); }
+  svg.bar { display: block; width: 100%; height: 70px; }
+  .status { font-size: 12px; margin-top: .35rem; }
+  .status.ok   { color: var(--good); }
+  .status.warn { color: var(--warn); }
+  .status.bad  { color: var(--bad); }
+
+  .empty {
+    border: 2px dashed var(--line); border-radius: 8px; padding: 2rem; text-align: center; color: var(--muted);
+  }
+  .empty button { margin: 0 .25rem; }
+
+  .drop { position: fixed; inset: 0; background: rgba(106,167,255,0.15); border: 4px dashed var(--accent); pointer-events: none; display: none; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--accent); z-index: 100; }
+  .drop.show { display: flex; }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Stock concentration planner</h1>
+  <div class="params" id="globals"></div>
+  <div class="right">
+    <button id="addBtn">+ Component</button>
+    <button id="importBtn">Import CSV</button>
+    <a id="exampleLink" href="example_components.csv" download><button>Download example CSV</button></a>
+    <button id="exportBtn">Export suggestions</button>
+    <button id="submitBtn" class="primary">Submit → download plate CSVs</button>
+    <input type="file" id="fileInput" accept=".csv,text/csv" hidden />
+  </div>
+</header>
+<main>
+  <p class="hint">
+    Pick the final concentration range you want for each component. The planner suggests two
+    stock concentrations (low + high) so the robot (Vmin–Vmax dispense) can cover the full range
+    by dispensing different volumes. Drag a CSV file anywhere to import. Tests:
+    <a href="tests.html">tests.html</a>.
+  </p>
+  <div id="globalWarn"></div>
+  <div id="cards"></div>
+</main>
+<div class="drop" id="dropOverlay">Drop CSV to import…</div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var globals = {
+    Vf: 1000,
+    Vmin: 10,
+    Vmax: 950,
+    overlap: 1.2
+  };
+
+  var components = [];
+
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+
+  function defaultComp() {
+    return { id: uid(), name: 'new_component', units: 'mM', Cmin: 0.1, Cmax: 50, CsMax: null,
+             CsLow: null, CsHigh: null, autoSuggested: true };
+  }
+
+  // ---- globals UI ----
+  function renderGlobals() {
+    var host = document.getElementById('globals');
+    host.innerHTML = '';
+    [
+      ['Final total volume / µL',                  'Vf'],
+      ['Min pipettable volume (Vmin) / µL',        'Vmin'],
+      ['Max pipettable volume (Vmax) / µL',        'Vmax'],
+      ['Stock band overlap at crossover / ×',      'overlap']
+    ].forEach(function (pair) {
+      var lab = document.createElement('label');
+      lab.textContent = pair[0];
+      var inp = document.createElement('input');
+      inp.type = 'number'; inp.min = '0'; inp.step = 'any';
+      inp.value = globals[pair[1]];
+      inp.addEventListener('input', function () {
+        var v = Number(inp.value);
+        if (isFinite(v) && v > 0) {
+          globals[pair[1]] = v;
+          // Re-suggest if user is on auto for any component
+          components.forEach(function (c) { if (c.autoSuggested) applySuggest(c); });
+          renderCards();
+          renderGlobalWarn();
+        }
+      });
+      lab.appendChild(inp);
+      host.appendChild(lab);
+    });
+  }
+
+  function renderGlobalWarn() {
+    var host = document.getElementById('globalWarn');
+    host.innerHTML = '';
+    if (!(globals.Vmax > globals.Vmin)) {
+      var d = document.createElement('div'); d.className = 'global-warn';
+      d.textContent = 'Vmax must be greater than Vmin.';
+      host.appendChild(d);
+    }
+    // Volume budget sanity: if Vmin × N components > Vf, you can't dispense all of them at the floor.
+    var minSum = globals.Vmin * components.length;
+    if (components.length > 0 && minSum > globals.Vf) {
+      var w = document.createElement('div'); w.className = 'global-warn';
+      w.textContent = 'Heads-up: ' + components.length + ' components × Vmin=' + globals.Vmin +
+                      ' µL = ' + minSum + ' µL, which exceeds Vf=' + globals.Vf + ' µL. ' +
+                      'Some wells may not have room for all components at their minimum dispense.';
+      host.appendChild(w);
+    }
+  }
+
+  // ---- core: per-component math ----
+  function applySuggest(c) {
+    try {
+      var r = MediaPrep.suggestStocks({
+        Cmin: c.Cmin, Cmax: c.Cmax, CsMax: (c.CsMax > 0 ? c.CsMax : null),
+        Vf: globals.Vf, Vmin: globals.Vmin, Vmax: globals.Vmax, overlap: globals.overlap
+      });
+      c.CsLow = r.CsLow; c.CsHigh = r.CsHigh;
+      c._result = r;
+    } catch (e) {
+      c._result = { error: e.message };
+    }
+  }
+
+  function computeCoverage(c) {
+    if (!(c.CsLow > 0) || !(c.CsHigh > 0)) return null;
+    try {
+      return MediaPrep.coverage({
+        Cmin: c.Cmin, Cmax: c.Cmax, CsLow: c.CsLow, CsHigh: c.CsHigh,
+        Vf: globals.Vf, Vmin: globals.Vmin, Vmax: globals.Vmax
+      });
+    } catch (e) { return null; }
+  }
+
+  // Map slider 0..1000 to Cs in log space within useful range.
+  function csSliderRange(c) {
+    // Useful Cs to hit anything in [Cmin, Cmax]: [Cmin*Vf/Vmax, Cmax*Vf/Vmin]
+    var lo = c.Cmin * globals.Vf / globals.Vmax;
+    var hi = c.Cmax * globals.Vf / globals.Vmin;
+    // pad
+    lo = lo * 0.3;
+    hi = hi * 3;
+    if (c.CsMax > 0) hi = Math.min(hi, c.CsMax * 1.05);
+    if (hi <= lo) hi = lo * 10;
+    return [lo, hi];
+  }
+  function csFromSlider(c, v) {
+    var rng = csSliderRange(c);
+    var t = v / 1000;
+    return rng[0] * Math.pow(rng[1] / rng[0], t);
+  }
+  function sliderFromCs(c, Cs) {
+    var rng = csSliderRange(c);
+    var t = Math.log(Cs / rng[0]) / Math.log(rng[1] / rng[0]);
+    return Math.max(0, Math.min(1000, Math.round(t * 1000)));
+  }
+
+  // ---- card rendering ----
+  function renderCards() {
+    var host = document.getElementById('cards');
+    host.innerHTML = '';
+    if (components.length === 0) {
+      var e = document.createElement('div'); e.className = 'empty';
+      e.innerHTML = 'No components yet. ';
+      var b1 = document.createElement('button'); b1.textContent = '+ Component'; b1.onclick = addComponent;
+      var b2 = document.createElement('button'); b2.textContent = 'Import CSV';  b2.onclick = function () { document.getElementById('fileInput').click(); };
+      e.appendChild(b1); e.appendChild(b2);
+      host.appendChild(e);
+      return;
+    }
+    components.forEach(function (c, i) { host.appendChild(renderCard(c, i)); });
+  }
+
+  function renderCard(c, idx) {
+    if (c._result == null) applySuggest(c);
+    var card = document.createElement('div'); card.className = 'card';
+
+    // head
+    var head = document.createElement('div'); head.className = 'card-head';
+    var num = document.createElement('span'); num.className = 'num'; num.textContent = (idx + 1) + ')';
+    var nameI = document.createElement('input'); nameI.className = 'name'; nameI.value = c.name;
+    nameI.addEventListener('input', function () { c.name = nameI.value; });
+    var units = document.createElement('span'); units.className = 'units'; units.textContent = '(' + c.units + ')';
+    var rm = document.createElement('button'); rm.className = 'remove danger'; rm.textContent = '× Remove';
+    rm.onclick = function () { components = components.filter(function (x) { return x !== c; }); renderCards(); renderGlobalWarn(); };
+    head.appendChild(num); head.appendChild(nameI); head.appendChild(units); head.appendChild(rm);
+    card.appendChild(head);
+
+    // grid of numeric inputs
+    var grid = document.createElement('div'); grid.className = 'grid';
+    [
+      ['Lowest final conc in media',            'Cmin'],
+      ['Highest final conc in media',           'Cmax'],
+      ['Max stock conc you can prepare',        'CsMax'],
+      ['Units (e.g. mM, µM, g/L)',              'units']
+    ].forEach(function (pair) {
+      var lab = document.createElement('label'); lab.textContent = pair[0];
+      var inp = document.createElement('input');
+      if (pair[1] === 'units') { inp.type = 'text'; inp.value = c.units; }
+      else { inp.type = 'number'; inp.min = '0'; inp.step = 'any'; inp.value = (c[pair[1]] == null ? '' : c[pair[1]]); }
+      if (pair[1] === 'CsMax') inp.placeholder = '(no limit)';
+      inp.addEventListener('input', function () {
+        if (pair[1] === 'units') { c.units = inp.value || 'mM'; units.textContent = '(' + c.units + ')'; }
+        else if (pair[1] === 'CsMax') {
+          // Allow clearing CsMax to "no ceiling".
+          if (inp.value === '' || inp.value == null) {
+            c.CsMax = null;
+            if (c.autoSuggested) applySuggest(c);
+            updateLive();
+          } else {
+            var v = Number(inp.value);
+            if (isFinite(v) && v > 0) {
+              c.CsMax = v;
+              if (c.autoSuggested) applySuggest(c);
+              updateLive();
+            }
+          }
+        }
+        else {
+          var v = Number(inp.value);
+          if (isFinite(v) && v > 0) {
+            c[pair[1]] = v;
+            if (c.autoSuggested) applySuggest(c);
+            updateLive();
+          }
+        }
+      });
+      lab.appendChild(inp); grid.appendChild(lab);
+    });
+    card.appendChild(grid);
+
+    // suggest controls
+    var ctrl = document.createElement('div'); ctrl.style.display='flex'; ctrl.style.gap='.5rem'; ctrl.style.margin='.25rem 0 .65rem';
+    var sBtn = document.createElement('button'); sBtn.className = 'primary'; sBtn.textContent = 'Auto-suggest stocks';
+    sBtn.onclick = function () { c.autoSuggested = true; applySuggest(c); updateLive(); };
+    var autoTag = document.createElement('span'); autoTag.style.fontSize='12px'; autoTag.style.color='var(--muted)'; autoTag.style.alignSelf='center';
+    ctrl.appendChild(sBtn); ctrl.appendChild(autoTag);
+    card.appendChild(ctrl);
+
+    // stocks row
+    var stocks = document.createElement('div'); stocks.className = 'stocks';
+    var lowBox  = makeStockBox(c, 'low',  'Low stock');
+    var highBox = makeStockBox(c, 'high', 'High stock');
+    stocks.appendChild(lowBox.el); stocks.appendChild(highBox.el);
+    card.appendChild(stocks);
+
+    // coverage bar
+    var bar = document.createElement('div'); bar.className = 'bar-wrap';
+    var legend = document.createElement('div'); legend.className = 'legend';
+    legend.innerHTML =
+      '<span><span class="sw target"></span>target range</span>' +
+      '<span><span class="sw low"></span>low-stock band</span>' +
+      '<span><span class="sw high"></span>high-stock band</span>' +
+      '<span><span class="sw gap"></span>uncovered gap</span>';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'bar'); svg.setAttribute('viewBox', '0 0 1000 70');
+    var status = document.createElement('div'); status.className = 'status';
+    bar.appendChild(legend); bar.appendChild(svg); bar.appendChild(status);
+    card.appendChild(bar);
+
+    function updateLive() {
+      // Sync sliders + readouts
+      lowBox.sync(); highBox.sync();
+      // Coverage
+      var cov = computeCoverage(c);
+      drawBar(svg, c, cov);
+      writeStatus(status, c, cov);
+      autoTag.textContent = c.autoSuggested ? '(auto-suggested — drag a slider to override)' : '(manually overridden)';
+    }
+    c._update = updateLive;
+    updateLive();
+    return card;
+  }
+
+  function makeStockBox(c, which, title) {
+    var el = document.createElement('div'); el.className = 'stock ' + which;
+    var hdr = document.createElement('h4'); hdr.textContent = title;
+    var val = document.createElement('div'); val.className = 'value';
+    var slider = document.createElement('input'); slider.type = 'range'; slider.min = 0; slider.max = 1000; slider.step = 1;
+    var reach = document.createElement('div'); reach.className = 'reach';
+
+    el.appendChild(hdr); el.appendChild(val); el.appendChild(slider); el.appendChild(reach);
+
+    slider.addEventListener('input', function () {
+      var Cs = csFromSlider(c, Number(slider.value));
+      if (which === 'low') c.CsLow = Cs; else c.CsHigh = Cs;
+      c.autoSuggested = false;
+      c._update();
+    });
+
+    function sync() {
+      var Cs = which === 'low' ? c.CsLow : c.CsHigh;
+      if (!(Cs > 0)) { val.textContent = '—'; reach.textContent = ''; slider.value = 0; return; }
+      slider.value = sliderFromCs(c, Cs);
+      val.textContent = MediaPrep.fmt(Cs) + ' ' + c.units + ' stock';
+      var rng = MediaPrep.reachableRange(Cs, globals.Vf, globals.Vmin, globals.Vmax);
+      reach.textContent = 'reaches ' + MediaPrep.fmt(rng[0]) + ' – ' + MediaPrep.fmt(rng[1]) + ' ' + c.units +
+                          ' in final media (' + globals.Vmin + '–' + globals.Vmax + ' µL dispense)';
+    }
+    return { el: el, sync: sync };
+  }
+
+  // ---- coverage bar SVG ----
+  function drawBar(svg, c, cov) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = 1000, H = 70, pad = 30;
+    var innerW = W - pad * 2;
+
+    // x scale (log) over [Cmin*0.5, Cmax*2]
+    var xMin = c.Cmin * 0.5, xMax = c.Cmax * 2;
+    function x(v) {
+      var t = (Math.log(v) - Math.log(xMin)) / (Math.log(xMax) - Math.log(xMin));
+      return pad + Math.max(0, Math.min(1, t)) * innerW;
+    }
+
+    var ns = 'http://www.w3.org/2000/svg';
+    function rect(x1, y, x2, h, fill, opacity) {
+      var r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x1); r.setAttribute('y', y);
+      r.setAttribute('width', Math.max(0, x2 - x1)); r.setAttribute('height', h);
+      r.setAttribute('fill', fill); if (opacity != null) r.setAttribute('opacity', opacity);
+      svg.appendChild(r); return r;
+    }
+    function line(x1, y1, x2, y2, stroke, sw) {
+      var l = document.createElementNS(ns, 'line');
+      l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+      l.setAttribute('stroke', stroke); l.setAttribute('stroke-width', sw || 1);
+      svg.appendChild(l); return l;
+    }
+    function text(x1, y, str, fill, anchor) {
+      var t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', x1); t.setAttribute('y', y);
+      t.setAttribute('fill', fill); t.setAttribute('font-size', '11'); t.setAttribute('font-family', 'ui-monospace, Menlo, monospace');
+      if (anchor) t.setAttribute('text-anchor', anchor);
+      t.textContent = str; svg.appendChild(t); return t;
+    }
+
+    // background track
+    rect(pad, 28, W - pad, 16, '#2a3344', 1);
+
+    // log gridlines at powers of 10
+    var decadeStart = Math.floor(Math.log10(xMin));
+    var decadeEnd   = Math.ceil(Math.log10(xMax));
+    for (var d = decadeStart; d <= decadeEnd; d++) {
+      var v = Math.pow(10, d);
+      if (v < xMin || v > xMax) continue;
+      line(x(v), 24, x(v), 48, '#3a4659', 1);
+      text(x(v), 62, MediaPrep.fmt(v), '#8fa3bf', 'middle');
+    }
+
+    // target range outline
+    var tx1 = x(c.Cmin), tx2 = x(c.Cmax);
+    var to = document.createElementNS(ns, 'rect');
+    to.setAttribute('x', tx1); to.setAttribute('y', 24); to.setAttribute('width', Math.max(2, tx2 - tx1));
+    to.setAttribute('height', 24); to.setAttribute('fill', 'none'); to.setAttribute('stroke', '#e6edf6'); to.setAttribute('stroke-width', '1.5');
+    svg.appendChild(to);
+
+    // stock bands
+    if (c.CsLow > 0) {
+      var rLow = MediaPrep.reachableRange(c.CsLow, globals.Vf, globals.Vmin, globals.Vmax);
+      rect(x(rLow[0]), 28, x(rLow[1]), 16, '#6aa7ff', 0.55);
+    }
+    if (c.CsHigh > 0 && c.CsHigh !== c.CsLow) {
+      var rHigh = MediaPrep.reachableRange(c.CsHigh, globals.Vf, globals.Vmin, globals.Vmax);
+      rect(x(rHigh[0]), 28, x(rHigh[1]), 16, '#ffb86b', 0.55);
+    }
+
+    // gap shading inside target
+    if (cov && cov.gaps.length) {
+      cov.gaps.forEach(function (g) {
+        rect(x(g[0]), 28, x(g[1]), 16, '#ff7b72', 0.7);
+      });
+    }
+
+    // axis labels
+    text(pad, 18, 'C_min ' + MediaPrep.fmt(c.Cmin), '#e6edf6', 'start');
+    text(W - pad, 18, 'C_max ' + MediaPrep.fmt(c.Cmax), '#e6edf6', 'end');
+  }
+
+  function writeStatus(status, c, cov) {
+    status.className = 'status';
+    if (c._result && c._result.error) {
+      status.classList.add('bad'); status.textContent = 'Error: ' + c._result.error; return;
+    }
+    if (!cov) { status.textContent = ''; return; }
+    var msgs = [];
+    var warnings = (c._result && c._result.warnings) || [];
+    if (cov.gaps.length === 0) {
+      status.classList.add('ok');
+      msgs.push('✓ Full target range covered.');
+    } else {
+      status.classList.add('bad');
+      var gapStrs = cov.gaps.map(function (g) { return MediaPrep.fmt(g[0]) + '–' + MediaPrep.fmt(g[1]) + ' ' + c.units; });
+      msgs.push('✗ Uncovered: ' + gapStrs.join(', ') + '.');
+    }
+    if (c._result && c._result.singleStock) msgs.push('Single stock is sufficient for this range.');
+    warnings.forEach(function (w) { msgs.push('⚠ ' + w); });
+    status.textContent = msgs.join('  ');
+  }
+
+  // ---- adding / importing ----
+  function addComponent(preset) {
+    var c = Object.assign(defaultComp(), preset || {});
+    applySuggest(c);
+    components.push(c);
+    renderCards(); renderGlobalWarn();
+  }
+
+  function importCSVText(text) {
+    var parsed;
+    try { parsed = MediaPrep.parseCSV(text); }
+    catch (e) { alert('CSV import failed: ' + e.message); return; }
+    if (parsed.errors.length) {
+      alert('Some rows had errors and were skipped:\n' + parsed.errors.map(function (e) {
+        return 'line ' + e.line + ' (' + (e.name || '?') + '): ' + e.errors.join('; ');
+      }).join('\n'));
+    }
+    components = parsed.rows.map(function (r) {
+      var c = defaultComp();
+      c.name = r.name; c.Cmin = r.Cmin; c.Cmax = r.Cmax; c.units = r.units;
+      c.CsMax = r.CsMax != null ? r.CsMax : c.CsMax;
+      applySuggest(c);
+      return c;
+    });
+    renderCards(); renderGlobalWarn();
+  }
+
+  function exportSuggestions() {
+    var rows = [['component', 'units', 'low_final_conc', 'high_final_conc', 'max_stock_conc',
+                 'suggested_low_stock', 'suggested_high_stock', 'reach_low_min', 'reach_low_max',
+                 'reach_high_min', 'reach_high_max', 'fully_covered', 'warnings']];
+    components.forEach(function (c) {
+      var cov = computeCoverage(c) || { gaps: [{0:'?',1:'?'}] };
+      var rL = c.CsLow > 0 ? MediaPrep.reachableRange(c.CsLow, globals.Vf, globals.Vmin, globals.Vmax) : ['', ''];
+      var rH = c.CsHigh > 0 ? MediaPrep.reachableRange(c.CsHigh, globals.Vf, globals.Vmin, globals.Vmax) : ['', ''];
+      var warns = (c._result && c._result.warnings) ? c._result.warnings.join(' | ') : '';
+      rows.push([c.name, c.units, c.Cmin, c.Cmax, c.CsMax,
+                 c.CsLow, c.CsHigh, rL[0], rL[1], rH[0], rH[1],
+                 (cov && cov.gaps.length === 0) ? 'yes' : 'no', warns]);
+    });
+    var csv = rows.map(function (r) {
+      return r.map(function (v) {
+        var s = (v == null) ? '' : String(v);
+        if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }).join(',');
+    }).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'stock_suggestions.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  // ---- submit -> two 24-well plate CSVs ----
+  function downloadText(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function submitPlates() {
+    if (components.length === 0) { alert('No components to submit.'); return; }
+    // Sanity: check coverage and stock validity for each component.
+    var unresolved = [];
+    var uncovered = [];
+    components.forEach(function (c) {
+      if (!(c.CsLow > 0) || !(c.CsHigh > 0)) unresolved.push(c.name);
+      else {
+        var cov = computeCoverage(c);
+        if (cov && cov.gaps.length) uncovered.push(c.name);
+      }
+    });
+    if (unresolved.length) {
+      alert('Cannot submit: missing stock concentration for: ' + unresolved.join(', '));
+      return;
+    }
+    if (uncovered.length) {
+      var ok = confirm('The following components have uncovered ranges:\n' +
+                       uncovered.join(', ') +
+                       '\n\nDownload plate CSVs anyway?');
+      if (!ok) return;
+    }
+    var hi, lo;
+    try {
+      hi = MediaPrep.buildPlateCSV(components, 'high');
+      lo = MediaPrep.buildPlateCSV(components, 'low');
+    } catch (e) {
+      alert('Could not build plate CSVs: ' + e.message);
+      return;
+    }
+    downloadText('24-well_stock_plate_high.csv', hi);
+    downloadText('24-well_stock_plate_low.csv',  lo);
+  }
+
+  // ---- hookup ----
+  document.getElementById('addBtn').onclick = function () { addComponent(); };
+  document.getElementById('importBtn').onclick = function () { document.getElementById('fileInput').click(); };
+  document.getElementById('exportBtn').onclick = exportSuggestions;
+  document.getElementById('submitBtn').onclick = submitPlates;
+  document.getElementById('fileInput').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { importCSVText(String(rd.result)); };
+    rd.readAsText(f);
+    ev.target.value = '';
+  });
+
+  // Drag-drop CSV anywhere on the page
+  var drop = document.getElementById('dropOverlay');
+  ['dragenter','dragover'].forEach(function (e) {
+    window.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('show'); });
+  });
+  ['dragleave','drop'].forEach(function (e) {
+    window.addEventListener(e, function (ev) { ev.preventDefault(); if (e === 'drop') drop.classList.remove('show'); });
+  });
+  window.addEventListener('drop', function (ev) {
+    drop.classList.remove('show');
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { importCSVText(String(rd.result)); };
+    rd.readAsText(f);
+  });
+
+  // Boot: render with empty state then load example for first-run preview
+  renderGlobals();
+  // Pre-populate with the example CSV so the page is informative on first load.
+  fetch('example_components.csv').then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+    if (t) importCSVText(t); else renderCards();
+  }).catch(function () { renderCards(); });
+})();
+</script>
+</body>
+</html>

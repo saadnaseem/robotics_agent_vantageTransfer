@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>media-prep tests</title>
+  <style>
+    body { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1.5rem; background:#0e1116; color:#d7e0ee; }
+    h1 { font-size: 1.1rem; margin: 0 0 1rem; }
+    .group { margin: 0 0 1.25rem; }
+    .group > h2 { font-size: 1rem; margin: 0 0 .35rem; color:#9bbcff; }
+    .pass { color: #7ee787; }
+    .fail { color: #ff7b72; font-weight: 600; }
+    .summary { margin: 1rem 0; padding: .6rem .8rem; border-radius: 6px; background:#1b2230; }
+    .summary.ok { border-left: 4px solid #7ee787; }
+    .summary.bad { border-left: 4px solid #ff7b72; }
+    pre { white-space: pre-wrap; margin: .1rem 0 .1rem 1.2rem; color:#8fa3bf; }
+  </style>
+</head>
+<body>
+<h1>media-prep test suite</h1>
+<div id="summary" class="summary">running…</div>
+<div id="out"></div>
+<script src="core.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var summary = document.getElementById('summary');
+  var groups = {};
+  var totals = { pass: 0, fail: 0 };
+  var currentGroup = null;
+
+  function describe(name, fn) {
+    var prev = currentGroup;
+    currentGroup = { name: name, items: [] };
+    groups[name] = currentGroup;
+    try { fn(); } catch (e) {
+      currentGroup.items.push({ name: '(group threw)', ok: false, msg: String(e && e.stack || e) });
+      totals.fail++;
+    }
+    currentGroup = prev;
+  }
+
+  function it(name, fn) {
+    try {
+      fn();
+      currentGroup.items.push({ name: name, ok: true });
+      totals.pass++;
+    } catch (e) {
+      currentGroup.items.push({ name: name, ok: false, msg: String(e && e.stack || e) });
+      totals.fail++;
+    }
+  }
+
+  function approx(a, b, tol) {
+    tol = tol == null ? 1e-9 : tol;
+    if (Math.abs(a - b) > tol * Math.max(1, Math.abs(a), Math.abs(b))) {
+      throw new Error('expected ' + a + ' ≈ ' + b + ' (tol ' + tol + ')');
+    }
+  }
+  function eq(a, b) {
+    if (a !== b) throw new Error('expected ' + JSON.stringify(a) + ' === ' + JSON.stringify(b));
+  }
+  function truthy(v, msg) { if (!v) throw new Error(msg || 'expected truthy, got ' + v); }
+  function throws(fn, re) {
+    try { fn(); } catch (e) { if (re && !re.test(String(e.message))) throw new Error('threw but not matching ' + re + ': ' + e.message); return; }
+    throw new Error('expected throw');
+  }
+
+  // ---- reachableRange ----
+  describe('reachableRange', function () {
+    it('basic 95x band: Cs=1, Vf=1000, Vmin=10, Vmax=950', function () {
+      var r = MediaPrep.reachableRange(1, 1000, 10, 950);
+      approx(r[0], 0.01); approx(r[1], 0.95);
+    });
+    it('scales linearly with Cs', function () {
+      var a = MediaPrep.reachableRange(1, 1000, 10, 950);
+      var b = MediaPrep.reachableRange(10, 1000, 10, 950);
+      approx(b[0], a[0] * 10); approx(b[1], a[1] * 10);
+    });
+    it('throws on Vmin <= 0 or Vmax <= Vmin', function () {
+      throws(function () { MediaPrep.reachableRange(1, 1000, 0, 100); });
+      throws(function () { MediaPrep.reachableRange(1, 1000, 10, 10); });
+    });
+    it('throws on Cs <= 0', function () {
+      throws(function () { MediaPrep.reachableRange(0, 1000, 10, 950); });
+    });
+  });
+
+  // ---- volumeFor ----
+  describe('volumeFor', function () {
+    it('basic: Cf=0.5, Cs=10, Vf=1000 -> 50 uL', function () {
+      approx(MediaPrep.volumeFor(0.5, 10, 1000), 50);
+    });
+    it('round-trips with reachableRange', function () {
+      var Cs = 5, Vf = 1000, Vmin = 10, Vmax = 950;
+      var r = MediaPrep.reachableRange(Cs, Vf, Vmin, Vmax);
+      approx(MediaPrep.volumeFor(r[0], Cs, Vf), Vmin);
+      approx(MediaPrep.volumeFor(r[1], Cs, Vf), Vmax);
+    });
+  });
+
+  // ---- suggestStocks ----
+  describe('suggestStocks', function () {
+    var base = { Vf: 1000, Vmin: 10, Vmax: 950, overlap: 1.2 };
+
+    it('single stock suffices when target ratio <= 95x', function () {
+      var r = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 1, Cmax: 50, CsMax: 10000 }));
+      truthy(r.singleStock, 'expected singleStock');
+      truthy(r.reachLow[0] <= 1 + 1e-9);
+      truthy(r.reachHigh[1] >= 50 - 1e-9);
+    });
+
+    it('two stocks for 1000x range, no gap, with overlap', function () {
+      var r = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0.01, Cmax: 10, CsMax: 10000 }));
+      truthy(!r.singleStock, 'expected two stocks');
+      truthy(r.CsLow < r.CsHigh, 'low < high');
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.01, Cmax: 10, CsLow: r.CsLow, CsHigh: r.CsHigh }));
+      eq(cov.gaps.length, 0);
+    });
+
+    it('crossover is geometric mean of [Cmin, Cmax]', function () {
+      var r = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0.01, Cmax: 100, CsMax: 1e6 }));
+      approx(r.crossover, Math.sqrt(0.01 * 100));
+    });
+
+    it('CsMax clip on high stock -> warning and gap reported', function () {
+      // Force the high stock's natural value above a low ceiling.
+      var r = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0.01, Cmax: 100, CsMax: 5 }));
+      truthy(r.clippedHigh, 'expected clippedHigh');
+      truthy(r.warnings.length > 0, 'expected warning');
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.01, Cmax: 100, CsLow: r.CsLow, CsHigh: r.CsHigh }));
+      truthy(cov.gaps.length > 0, 'expected gap at top after clipping');
+    });
+
+    it('Cmin == Cmax single point: one stock', function () {
+      var r = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 5, Cmax: 5, CsMax: 100 }));
+      truthy(r.singleStock);
+      // chosen Cs should make Vs come out in middle of [Vmin, Vmax]
+      var V = MediaPrep.volumeFor(5, r.CsLow, 1000);
+      truthy(V >= 10 && V <= 950, 'Vs out of range: ' + V);
+    });
+
+    it('throws on bad inputs', function () {
+      throws(function () { MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0, Cmax: 1, CsMax: 100 })); });
+      throws(function () { MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 10, Cmax: 1, CsMax: 100 })); });
+      throws(function () { MediaPrep.suggestStocks({ Cmin: 1, Cmax: 10, CsMax: 100, Vf: 0, Vmin: 10, Vmax: 950 }); });
+      throws(function () { MediaPrep.suggestStocks({ Cmin: 1, Cmax: 10, CsMax: 100, Vf: 1000, Vmin: 0, Vmax: 950 }); });
+      throws(function () { MediaPrep.suggestStocks({ Cmin: 1, Cmax: 10, CsMax: 100, Vf: 1000, Vmin: 950, Vmax: 950 }); });
+      throws(function () { MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 1, Cmax: 10, CsMax: 0 })); });
+      throws(function () { MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 1, Cmax: 10, CsMax: 100, overlap: 0.5 })); });
+    });
+
+    it('works without CsMax (null) — no clipping', function () {
+      var r = MediaPrep.suggestStocks({ Cmin: 0.01, Cmax: 100, Vf: 1000, Vmin: 10, Vmax: 950, CsMax: null });
+      truthy(!r.clippedHigh && !r.clippedLow);
+    });
+  });
+
+  // ---- coverage ----
+  describe('coverage', function () {
+    var base = { Vf: 1000, Vmin: 10, Vmax: 950 };
+
+    it('two overlapping bands -> zero gaps inside target', function () {
+      // Stocks chosen so bands overlap solidly across [0.1, 10].
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.1, Cmax: 10, CsLow: 1, CsHigh: 100 }));
+      // reachLow = [0.01, 0.95], reachHigh = [1, 95] => gap (0.95, 1) inside target
+      // So this case DOES have a gap. Let's instead use Cs values that overlap.
+      cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.1, Cmax: 10, CsLow: 1, CsHigh: 11 }));
+      // reachHigh = [0.11, 10.45] => merges with low [0.01, 0.95] => [0.01, 10.45]
+      eq(cov.gaps.length, 0);
+    });
+
+    it('two disjoint bands -> gap reported with correct bounds', function () {
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.1, Cmax: 10, CsLow: 1, CsHigh: 100 }));
+      // reachLow = [0.01, 0.95], reachHigh = [1, 95]
+      // Inside [0.1, 10]: covered = [0.1, 0.95] and [1, 10]; gap = [0.95, 1]
+      eq(cov.gaps.length, 1);
+      approx(cov.gaps[0][0], 0.95);
+      approx(cov.gaps[0][1], 1);
+    });
+
+    it('single stock fully covers target -> zero gaps, one band', function () {
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.02, Cmax: 0.9, CsLow: 1, CsHigh: 1 }));
+      eq(cov.gaps.length, 0);
+      eq(cov.bands.length, 1);
+    });
+
+    it('uncovered above target top reports gap up to Cmax', function () {
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.01, Cmax: 5, CsLow: 1, CsHigh: 1 }));
+      // reach = [0.01, 0.95] => gap [0.95, 5]
+      eq(cov.gaps.length, 1);
+      approx(cov.gaps[0][0], 0.95);
+      approx(cov.gaps[0][1], 5);
+    });
+
+    it('uncovered below target bottom reports gap from Cmin', function () {
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.001, Cmax: 0.5, CsLow: 1, CsHigh: 1 }));
+      // reach = [0.01, 0.95] => gap [0.001, 0.01]
+      eq(cov.gaps.length, 1);
+      approx(cov.gaps[0][0], 0.001);
+      approx(cov.gaps[0][1], 0.01);
+    });
+
+    it('single-point target inside band -> zero gaps', function () {
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.5, Cmax: 0.5, CsLow: 1, CsHigh: 1 }));
+      // reach = [0.01, 0.95] contains 0.5
+      eq(cov.gaps.length, 0);
+      eq(cov.covered.length, 1);
+    });
+
+    it('single-point target outside band -> gap at the point (REE/Succinate regression)', function () {
+      // Cs=500 with Vf=1000, Vmin=10, Vmax=950 reaches [5, 475]; target Cmin=Cmax=15000
+      // must be reported as uncovered (previous bug: returned zero gaps).
+      var cov = MediaPrep.coverage(Object.assign({}, base, { Cmin: 15000, Cmax: 15000, CsLow: 500, CsHigh: 500 }));
+      eq(cov.gaps.length, 1);
+      approx(cov.gaps[0][0], 15000);
+      approx(cov.gaps[0][1], 15000);
+      eq(cov.covered.length, 0);
+    });
+  });
+
+  // ---- parseCSV ----
+  describe('parseCSV', function () {
+    it('valid 3-column CSV', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc\nphosphate,0.1,50\n');
+      eq(r.errors.length, 0); eq(r.rows.length, 1);
+      eq(r.rows[0].name, 'phosphate');
+      approx(r.rows[0].Cmin, 0.1); approx(r.rows[0].Cmax, 50);
+      eq(r.rows[0].units, 'mM');
+    });
+
+    it('valid 5-column CSV with units and max_stock_conc', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc,units,max_stock_conc\nphos,0.1,50,mM,500\n');
+      eq(r.errors.length, 0); eq(r.rows.length, 1);
+      eq(r.rows[0].units, 'mM'); approx(r.rows[0].CsMax, 500);
+    });
+
+    it('column order independent', function () {
+      var r = MediaPrep.parseCSV('high_final_conc,component,low_final_conc\n50,phos,0.1\n');
+      eq(r.rows.length, 1); approx(r.rows[0].Cmin, 0.1); approx(r.rows[0].Cmax, 50);
+    });
+
+    it('handles BOM and CRLF', function () {
+      var r = MediaPrep.parseCSV('﻿component,low_final_conc,high_final_conc\r\nphos,0.1,50\r\n');
+      eq(r.errors.length, 0); eq(r.rows.length, 1);
+    });
+
+    it('ignores #-prefixed comment lines and blanks', function () {
+      var r = MediaPrep.parseCSV('# a comment\n\ncomponent,low_final_conc,high_final_conc\n# another\nphos,0.1,50\n');
+      eq(r.rows.length, 1);
+    });
+
+    it('missing required column -> throws', function () {
+      throws(function () { MediaPrep.parseCSV('component,low_final_conc\nphos,0.1\n'); }, /Missing required column/);
+    });
+
+    it('non-numeric concentration -> row error', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc\nphos,abc,50\n');
+      eq(r.errors.length, 1); eq(r.rows.length, 0);
+    });
+
+    it('high < low -> row error', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc\nphos,50,1\n');
+      eq(r.errors.length, 1); eq(r.rows.length, 0);
+    });
+
+    it('negative or zero -> row error', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc\nphos,0,50\nbad,-1,10\n');
+      eq(r.errors.length, 2); eq(r.rows.length, 0);
+    });
+
+    it('quoted fields with embedded comma', function () {
+      var r = MediaPrep.parseCSV('component,low_final_conc,high_final_conc\n"sodium, salt",0.1,50\n');
+      eq(r.rows[0].name, 'sodium, salt');
+    });
+
+    it('empty CSV -> throws', function () {
+      throws(function () { MediaPrep.parseCSV(''); });
+    });
+
+    it('accepts REE-style headers: Component, Low Concentration, High Concentration, Dilution Factor', function () {
+      var csv = 'Component,Low Concentration,High Concentration,Dilution Factor\n' +
+                'Phosphates,0.1,50,1.0\n' +
+                'PQQ,0.001,1,1.0\n';
+      var r = MediaPrep.parseCSV(csv);
+      eq(r.errors.length, 0); eq(r.rows.length, 2);
+      eq(r.rows[0].name, 'Phosphates');
+      approx(r.rows[0].Cmin, 0.1); approx(r.rows[0].Cmax, 50);
+      approx(r.rows[0].dilutionFactor, 1.0);
+      eq(r.rows[0].units, 'mM');
+    });
+
+    it('normHeader maps spaced/cased headers to canonical keys', function () {
+      eq(MediaPrep.normHeader('Component'), 'component');
+      eq(MediaPrep.normHeader('Low Concentration'), 'low_final_conc');
+      eq(MediaPrep.normHeader('High Concentration'), 'high_final_conc');
+      eq(MediaPrep.normHeader('Dilution Factor'), 'dilution_factor');
+      eq(MediaPrep.normHeader('Max Stock Conc'), 'max_stock_conc');
+      eq(MediaPrep.normHeader('  units  '), 'units');
+    });
+
+    it('invalid dilution_factor -> row error', function () {
+      var r = MediaPrep.parseCSV('Component,Low Concentration,High Concentration,Dilution Factor\nP,1,10,-2\n');
+      eq(r.errors.length, 1); eq(r.rows.length, 0);
+    });
+  });
+
+  // ---- buildPlateCSV ----
+  describe('buildPlateCSV', function () {
+    var comps = [
+      { name: 'Phosphates',  CsLow: 5,    CsHigh: 500   },
+      { name: 'NH4SO4',      CsLow: 10,   CsHigh: 1000  },
+      { name: 'CoCl2',       CsLow: 0.02, CsHigh: 0.5   },
+      { name: 'Succinate',   CsLow: 40,   CsHigh: 600   },
+      { name: 'Methanol',    CsLow: 1500, CsHigh: 3000  },
+      { name: 'PQQ',         CsLow: 0.0025, CsHigh: 0.035 }
+    ];
+
+    it('high plate: 6 components -> A1..A6, correct concentrations', function () {
+      var csv = MediaPrep.buildPlateCSV(comps, 'high');
+      var lines = csv.trim().split('\n');
+      eq(lines[0], 'Well,Component,Concentration');
+      eq(lines[1], 'A1,Phosphates,500');
+      eq(lines[2], 'A2,NH4SO4,1000');
+      eq(lines[3], 'A3,CoCl2,0.5');
+      eq(lines[4], 'A4,Succinate,600');
+      eq(lines[5], 'A5,Methanol,3000');
+      eq(lines[6], 'A6,PQQ,0.035');
+      eq(lines.length, 7);
+    });
+
+    it('low plate: 6 components -> C1..C6, correct concentrations', function () {
+      var csv = MediaPrep.buildPlateCSV(comps, 'low');
+      var lines = csv.trim().split('\n');
+      eq(lines[0], 'Well,Component,Concentration');
+      eq(lines[1], 'C1,Phosphates,5');
+      eq(lines[2], 'C2,NH4SO4,10');
+      eq(lines[3], 'C3,CoCl2,0.02');
+      eq(lines[4], 'C4,Succinate,40');
+      eq(lines[5], 'C5,Methanol,1500');
+      eq(lines[6], 'C6,PQQ,0.0025');
+    });
+
+    it('7+ components wraps to B/D rows', function () {
+      var big = [];
+      for (var i = 0; i < 8; i++) big.push({ name: 'c' + i, CsLow: i + 1, CsHigh: (i + 1) * 10 });
+      var hi = MediaPrep.buildPlateCSV(big, 'high').trim().split('\n');
+      var lo = MediaPrep.buildPlateCSV(big, 'low').trim().split('\n');
+      eq(hi[6], 'A6,c5,60');
+      eq(hi[7], 'B1,c6,70');
+      eq(hi[8], 'B2,c7,80');
+      eq(lo[7], 'D1,c6,7');
+      eq(lo[8], 'D2,c7,8');
+    });
+
+    it('>12 components throws', function () {
+      var huge = [];
+      for (var i = 0; i < 13; i++) huge.push({ name: 'x' + i, CsLow: 1, CsHigh: 10 });
+      throws(function () { MediaPrep.buildPlateCSV(huge, 'high'); }, /Too many/);
+    });
+
+    it('bad plate label throws', function () {
+      throws(function () { MediaPrep.buildPlateCSV(comps, 'medium'); });
+    });
+
+    it('escapes component names with commas/quotes', function () {
+      var csv = MediaPrep.buildPlateCSV([{ name: 'salt, NaCl', CsLow: 1, CsHigh: 10 }], 'high');
+      var lines = csv.trim().split('\n');
+      eq(lines[1], 'A1,"salt, NaCl",10');
+    });
+
+    it('fmtNum: round-trips small and large', function () {
+      eq(MediaPrep.fmtNum(0.035), '0.035');
+      eq(MediaPrep.fmtNum(3000), '3000');
+      eq(MediaPrep.fmtNum(0), '0');
+      eq(MediaPrep.fmtNum(null), '');
+      eq(MediaPrep.fmtNum(NaN), '');
+    });
+  });
+
+  // ---- end-to-end ----
+  describe('end-to-end', function () {
+    var base = { Vf: 1000, Vmin: 10, Vmax: 950, overlap: 1.2 };
+    it('suggest then coverage -> no gap when CsMax permits', function () {
+      var s = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0.01, Cmax: 50, CsMax: 1e6 }));
+      var c = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.01, Cmax: 50, CsLow: s.CsLow, CsHigh: s.CsHigh }));
+      eq(c.gaps.length, 0);
+    });
+    it('suggest then coverage -> gap when CsMax clips', function () {
+      var s = MediaPrep.suggestStocks(Object.assign({}, base, { Cmin: 0.01, Cmax: 100, CsMax: 2 }));
+      var c = MediaPrep.coverage(Object.assign({}, base, { Cmin: 0.01, Cmax: 100, CsLow: s.CsLow, CsHigh: s.CsHigh }));
+      truthy(c.gaps.length > 0, 'expected gap due to clipping');
+    });
+    it('example CSV-like data: phosphate 0.1..50 mM, Vf=1000, returns no gap', function () {
+      var s = MediaPrep.suggestStocks({ Cmin: 0.1, Cmax: 50, CsMax: 500, Vf: 1000, Vmin: 10, Vmax: 950, overlap: 1.2 });
+      var c = MediaPrep.coverage({ Cmin: 0.1, Cmax: 50, CsLow: s.CsLow, CsHigh: s.CsHigh, Vf: 1000, Vmin: 10, Vmax: 950 });
+      eq(c.gaps.length, 0);
+    });
+  });
+
+  // ---- render ----
+  Object.keys(groups).forEach(function (name) {
+    var g = groups[name];
+    var div = document.createElement('div'); div.className = 'group';
+    var h = document.createElement('h2'); h.textContent = name; div.appendChild(h);
+    g.items.forEach(function (it) {
+      var p = document.createElement('div');
+      p.className = it.ok ? 'pass' : 'fail';
+      p.textContent = (it.ok ? '✓ ' : '✗ ') + it.name;
+      div.appendChild(p);
+      if (!it.ok && it.msg) {
+        var pre = document.createElement('pre'); pre.textContent = it.msg; div.appendChild(pre);
+      }
+    });
+    out.appendChild(div);
+  });
+  summary.className = 'summary ' + (totals.fail === 0 ? 'ok' : 'bad');
+  summary.textContent = totals.fail === 0
+    ? '✓ all ' + totals.pass + ' tests passed'
+    : '✗ ' + totals.fail + ' failed, ' + totals.pass + ' passed';
+  // Expose for headless verification
+  window.__testTotals = totals;
+})();
+</script>
+</body>
+</html>

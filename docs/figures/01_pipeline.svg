@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b665f"/></marker><marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e63"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1e"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect width="1440" height="960" fill="white"/><text x="40" y="52" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="bold" fill="#1d2420" text-anchor="start">Robotics agent pipeline</text>
+<text x="40" y="80" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#5b665f" text-anchor="start">Media design + stock layout  →  checked Hamilton Vantage worklists.  One command, eight stages, three possible verdicts.</text>
+<text x="40" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">YOU PROVIDE</text>
+<rect x="40" y="142" width="270" height="100" rx="10" fill="white" stroke="#0f6e63" stroke-width="1.6"/>
+<text x="56" y="168" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#0f6e63" text-anchor="start">input/design.csv</text>
+<text x="56" y="192" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">one row per condition:</text>
+<text x="56" y="209" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">Condition_ID, component cols,</text>
+<text x="56" y="226" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">is_control</text>
+<rect x="40" y="254" width="270" height="100" rx="10" fill="white" stroke="#0f6e63" stroke-width="1.6"/>
+<text x="56" y="280" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#0f6e63" text-anchor="start">input/stock_high_S1.csv</text>
+<text x="56" y="304" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">+ stock_low_S1.csv</text>
+<text x="56" y="321" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">Well, Component, Concentration</text>
+<text x="56" y="338" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">(HIGH and LOW tier per component)</text>
+<rect x="40" y="366" width="270" height="100" rx="10" fill="white" stroke="#0f6e63" stroke-width="1.6"/>
+<text x="56" y="392" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#0f6e63" text-anchor="start">profiles/media-opt.yaml</text>
+<text x="56" y="416" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">what the pipeline RUNS with:</text>
+<text x="56" y="433" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">volumes, limits, layout,</text>
+<text x="56" y="450" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">reservoirs, tip classes</text>
+<rect x="40" y="478" width="270" height="100" rx="10" fill="white" stroke="#0f6e63" stroke-width="1.6"/>
+<text x="56" y="504" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#0f6e63" text-anchor="start">experiment.yaml</text>
+<text x="56" y="528" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">declared contract: identity,</text>
+<text x="56" y="545" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">components, tolerances,</text>
+<text x="56" y="562" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">open questions (mirrors profile)</text>
+<rect x="40" y="590" width="270" height="100" rx="10" fill="white" stroke="#d08a1e" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="56" y="616" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#d08a1e" text-anchor="start">input/components.csv</text>
+<text x="56" y="640" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">optional: ranges + max stock</text>
+<text x="56" y="657" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">conc → plan stock tiers</text>
+<text x="56" y="674" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">before a design exists</text>
+<rect x="350" y="118" width="760" height="560" rx="16" fill="#f6f8f7" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="374" y="152" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">python pipeline/harness.py run</text>
+<text x="374" y="174" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">archives the previous output/ first  ·  stops at the first failing gate  ·  writes run_summary.json + manifest (sha256 of every input)</text>
+<rect x="374" y="188" width="14" height="14" rx="3" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<text x="396" y="200" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">gate: failure stops the run</text>
+<rect x="594" y="188" width="14" height="14" rx="3" fill="white" stroke="#b7c0bb" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="616" y="200" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">advisory: reports, never blocks</text>
+<rect x="374" y="228" width="172" height="186" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<circle cx="398" cy="254" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="398" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">1</text>
+<text x="418" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">config</text>
+<text x="388" y="286" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">validate_config.py</text>
+<text x="388" y="312" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">experiment.yaml must</text>
+<text x="388" y="330" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">match the profile</text>
+<text x="388" y="348" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">(no drift)</text>
+<rect x="560" y="228" width="172" height="186" rx="10" fill="white" stroke="#b7c0bb" stroke-width="1.4" stroke-dasharray="5 4"/>
+<circle cx="584" cy="254" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="584" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">2</text>
+<text x="604" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">feasibility</text>
+<text x="574" y="286" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">feasibility.py</text>
+<text x="574" y="312" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">will each recipe fit?</text>
+<text x="574" y="330" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">picks HIGH/LOW tier;</text>
+<text x="574" y="348" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">excludes + flags misfits</text>
+<rect x="746" y="228" width="172" height="186" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<circle cx="770" cy="254" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="770" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">3</text>
+<text x="790" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">design</text>
+<text x="904" y="400" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d08a1e" text-anchor="end">Stage 1</text>
+<text x="760" y="286" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">build_design.py</text>
+<text x="760" y="312" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">randomized layout:</text>
+<text x="760" y="330" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">4 reps on one plate,</text>
+<text x="760" y="348" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">controls on every plate,</text>
+<text x="760" y="366" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">row B empty, seed 42</text>
+<rect x="932" y="228" width="172" height="186" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<circle cx="956" cy="254" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="956" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">4</text>
+<text x="976" y="259" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">dispense</text>
+<text x="1090" y="400" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d08a1e" text-anchor="end">Stage 2</text>
+<text x="946" y="286" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">run_all_plates.py</text>
+<text x="946" y="312" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">vol = target × well_vol</text>
+<text x="946" y="330" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">        ÷ stock conc</text>
+<text x="946" y="348" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">tier per well, reservoir</text>
+<text x="946" y="366" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">map, worklists, flags</text>
+<rect x="932" y="454" width="172" height="186" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<circle cx="956" cy="480" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="956" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">5</text>
+<text x="976" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">optimize</text>
+<text x="1090" y="626" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d08a1e" text-anchor="end">Stage 3</text>
+<text x="946" y="512" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">optimize_transfers.py</text>
+<text x="946" y="538" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">8-channel column moves;</text>
+<text x="946" y="556" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">relabels, never changes</text>
+<text x="946" y="574" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">a volume; tip classes</text>
+<rect x="746" y="454" width="172" height="186" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<circle cx="770" cy="480" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="770" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">6</text>
+<text x="790" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">validate</text>
+<text x="760" y="512" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">test_worklist.py</text>
+<text x="760" y="538" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">back-calc every dose</text>
+<text x="760" y="556" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">vs design (±1 %),</text>
+<text x="760" y="574" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">layout, optimizer rules</text>
+<rect x="560" y="454" width="172" height="186" rx="10" fill="white" stroke="#b7c0bb" stroke-width="1.4" stroke-dasharray="5 4"/>
+<circle cx="584" cy="480" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="584" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">7</text>
+<text x="604" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">volumes</text>
+<text x="574" y="512" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">check_volumes.py</text>
+<text x="574" y="538" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">reservoir depletion,</text>
+<text x="574" y="556" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">dense-recipe audit</text>
+<rect x="374" y="454" width="172" height="186" rx="10" fill="white" stroke="#b7c0bb" stroke-width="1.4" stroke-dasharray="5 4"/>
+<circle cx="398" cy="480" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="398" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">8</text>
+<text x="418" y="485" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1d2420" text-anchor="start">dashboard</text>
+<text x="388" y="512" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#0f6e63" text-anchor="start">dashboard.py</text>
+<text x="388" y="538" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">dashboard.html: stages,</text>
+<text x="388" y="556" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">flags, open questions,</text>
+<text x="388" y="574" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">run_log.md</text>
+<line x1="546" y1="321.0" x2="557" y2="321.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="732" y1="321.0" x2="743" y2="321.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="918" y1="321.0" x2="929" y2="321.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M1018.0,414 L1018.0,450" fill="none" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="932" y1="547.0" x2="921" y2="547.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="746" y1="547.0" x2="735" y2="547.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="560" y1="547.0" x2="549" y2="547.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="374" y="668" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">Low-level stage runner (used by the harness):  python pipeline/run_harness.py --stage 1|2|3</text>
+<text x="1150" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">VERDICT (exit code)</text>
+<rect x="1150" y="142" width="250" height="90" rx="10" fill="#e6f2ef" stroke="#0f6e63" stroke-width="1.8"/>
+<text x="1166" y="168" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f6e63" text-anchor="start">PASS</text>
+<text x="1384" y="168" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f6e63" text-anchor="end">exit 0</text>
+<text x="1166" y="190" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">all checks green,</text>
+<text x="1166" y="206" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">nothing flagged</text>
+<rect x="1150" y="242" width="250" height="90" rx="10" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.8"/>
+<text x="1166" y="268" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#d08a1e" text-anchor="start">PASS_WITH_FLAGS</text>
+<text x="1384" y="268" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#d08a1e" text-anchor="end">exit 2</text>
+<text x="1166" y="290" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">wells excluded, sub-10 µL</text>
+<text x="1166" y="306" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">doses or approved overfill:</text>
+<text x="1166" y="322" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">state them up front</text>
+<rect x="1150" y="342" width="250" height="90" rx="10" fill="#f8e3e1" stroke="#b3261e" stroke-width="1.8"/>
+<text x="1166" y="368" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#b3261e" text-anchor="start">FAIL</text>
+<text x="1384" y="368" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#b3261e" text-anchor="end">exit 1</text>
+<text x="1166" y="390" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">a gate failed, a control was</text>
+<text x="1166" y="406" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">excluded, or &gt; 25 % of wells</text>
+<text x="1166" y="422" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">excluded → triage</text>
+<path d="M1110,354 L1128,354" fill="none" stroke="#5b665f" stroke-width="1.8"/>
+<path d="M1128,187 L1128,387" fill="none" stroke="#5b665f" stroke-width="1.8"/>
+<line x1="1128" y1="187" x2="1147" y2="187" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1128" y1="287" x2="1147" y2="287" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1128" y1="387" x2="1147" y2="387" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="1150" y="470" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">YOU GET  (output/)</text>
+<text x="1150" y="492" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">transfer_instructions_*_optimized.xlsx</text>
+<text x="1150" y="507" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">load into the Vantage</text>
+<text x="1150" y="527" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">stock_S*_final.csv</text>
+<text x="1150" y="542" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">what to put in each reservoir</text>
+<text x="1150" y="562" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">flags.csv</text>
+<text x="1150" y="577" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">every excluded well / flagged dose</text>
+<text x="1150" y="597" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">design_repair_report.md</text>
+<text x="1150" y="612" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">what would make it fit</text>
+<text x="1150" y="632" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">dashboard.html</text>
+<text x="1150" y="647" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">one-page status</text>
+<text x="1150" y="667" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="bold" fill="#0f6e63" text-anchor="start">run_summary.json · run_manifest.json</text>
+<text x="1150" y="682" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">provenance</text>
+<rect x="40" y="712" width="420" height="220" rx="14" fill="white" stroke="#d08a1e" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="60" y="744" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#d08a1e" text-anchor="start">Before the run: stock planning</text>
+<text x="60" y="772" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1d2420" text-anchor="start">No design yet:</text>
+<text x="60" y="793" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f6e63" text-anchor="start">harness.py plan-stocks  → output/stock_plan/</text>
+<text x="60" y="814" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1d2420" text-anchor="start">Design exists but does not fit:</text>
+<text x="60" y="835" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="normal" fill="#0f6e63" text-anchor="start">harness.py suggest-stocks  → output/stock_proposal/</text>
+<text x="60" y="856" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1d2420" text-anchor="start">Both only propose. adopt-stocks --from &lt;dir&gt; is a dry-run</text>
+<text x="60" y="877" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1d2420" text-anchor="start">diff; adding --yes replaces the stock CSVs (ask first).</text>
+<text x="60" y="898" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start" font-style="italic">Solubility caps are placeholders: proposals are unconstrained.</text>
+<line x1="175" y1="712" x2="175" y2="694" stroke="#d08a1e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrA)"/>
+<rect x="490" y="712" width="560" height="220" rx="14" fill="white" stroke="#b3261e" stroke-width="1.6"/>
+<text x="510" y="744" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#b3261e" text-anchor="start">If a recipe does not fit: infeasibility triage ladder</text>
+<circle cx="524" cy="771" r="11" fill="#b3261e" stroke="none" stroke-width="1"/>
+<text x="524" y="776" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">1</text>
+<text x="544" y="776" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d2420" text-anchor="start">Analyze</text>
+<text x="686" y="776" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">feasibility.py → design_repair_report.md</text>
+<circle cx="524" cy="801" r="11" fill="#b3261e" stroke="none" stroke-width="1"/>
+<text x="524" y="806" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">2</text>
+<text x="544" y="806" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d2420" text-anchor="start">Constrained repair</text>
+<text x="686" y="806" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">budget tier choice · flag &lt; 10 µL · exclude + flag</text>
+<circle cx="524" cy="831" r="11" fill="#b3261e" stroke="none" stroke-width="1"/>
+<text x="524" y="836" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">3</text>
+<text x="544" y="836" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d2420" text-anchor="start">Ask the scientist</text>
+<text x="686" y="836" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">Round A: edit targets or stocks (suggest-stocks first);</text>
+<text x="686" y="866" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">Round B: raise well_volume / params; or accept partial</text>
+<circle cx="524" cy="891" r="11" fill="#b3261e" stroke="none" stroke-width="1"/>
+<text x="524" y="896" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">4</text>
+<text x="544" y="896" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d2420" text-anchor="start">Fail loud</text>
+<text x="686" y="896" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">leave as is; no bench-ready claim</text>
+<path d="M770,712 L770,682" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+<text x="780" y="702" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#b3261e" text-anchor="start">feeds back into design / stocks / params</text>
+<rect x="1080" y="712" width="320" height="220" rx="14" fill="#e6f2ef" stroke="#0f6e63" stroke-width="1.6"/>
+<text x="1100" y="744" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f6e63" text-anchor="start">At the bench (scientist decides)</text>
+<text x="1100" y="772" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">1  Fill reservoirs from stock_S*_final.csv</text>
+<text x="1100" y="793" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">2  Hand-load the fixed base; leave row B</text>
+<text x="1100" y="814" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">    and every excluded well empty</text>
+<text x="1100" y="835" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">3  Load the optimized xlsx per tip class;</text>
+<text x="1100" y="856" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">    physical plate k goes to dest_1</text>
+<text x="1100" y="877" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">4  Log deviations in notes/run_log.md</text>
+<text x="1100" y="898" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start" font-style="italic">No live robot control: files only.</text></svg>

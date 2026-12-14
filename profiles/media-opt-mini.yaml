@@ -1,0 +1,39 @@
+project:
+  id: media-opt-mini-fixture
+  description: Tiny fixture for automated e2e / chemistry tests.
+
+inputs:
+  design: tests/fixtures/mini/input/design.csv
+  stock_high: tests/fixtures/mini/input/stock_high_S1.csv
+  stock_low: tests/fixtures/mini/input/stock_low_S1.csv
+
+outputs:
+  directory: tests/fixtures/mini/output
+  layout_directory: tests/fixtures/mini/input
+  design_assigned: tests/fixtures/mini/input/design_assigned.csv
+  plate_pattern: tests/fixtures/mini/input/plate{k}.csv
+  plate_maps: tests/fixtures/mini/input/plate_maps.txt
+  worklist_pattern: tests/fixtures/mini/output/transfer_instructions_plate{k}.csv
+  optimized_pattern: tests/fixtures/mini/output/transfer_instructions_plate{k}_optimized.xlsx
+  manifest: tests/fixtures/mini/output/run_manifest.json
+
+params:
+  well_volume: 1300
+  fixed_base_volume: 10.0
+  source_well_volume: 9000
+  dead_volume: 2000
+  min_transfer_volume: 10.0
+  max_tip_volume: 2000
+  culture_factor: 100
+  source_columns: 12
+  high_plate_name: high_S1
+  low_plate_name: low_S1
+
+layout:
+  replicates: 4
+  seed: 42
+  rows_reserved:
+    - B
+
+limitations:
+  - Fixture only — not for bench use.

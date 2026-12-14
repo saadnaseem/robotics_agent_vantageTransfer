@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" width="1440" height="640"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b665f"/></marker><marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e63"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1e"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect width="1440" height="640" fill="white"/><text x="40" y="52" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="bold" fill="#1d2420" text-anchor="start">One well, worked through</text>
+<text x="40" y="80" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#5b665f" text-anchor="start">DEMO_06, plate 1 well A1, from the demo run in this repo. Each component: µL = target × 1500 µL ÷ stock concentration.</text>
+<text x="40" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">component</text>
+<text x="200" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">target (mM)</text>
+<text x="330" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">stock used</text>
+<text x="500" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">stock (mM)</text>
+<text x="620" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">calculation</text>
+<text x="1010" y="128" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">µL</text>
+<rect x="30" y="142" width="1040" height="40" rx="6" fill="#f6f8f7" stroke="none" stroke-width="1.2"/>
+<text x="40" y="167" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">Phosphates</text>
+<text x="200" y="167" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">7.88559</text>
+<rect x="330" y="151" width="75" height="22" rx="11.0" fill="#0f6e63" stroke="none" stroke-width="1.2"/>
+<text x="367.5" y="165.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">HIGH · S1</text>
+<text x="500" y="167" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">500</text>
+<text x="620" y="167" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">7.886 × 1500 ÷ 500</text>
+<text x="1060" y="167" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">23.66</text>
+<text x="40" y="207" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">NH4SO4</text>
+<text x="200" y="207" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">6.1436</text>
+<rect x="330" y="191" width="69" height="22" rx="11.0" fill="#8cc7bd" stroke="none" stroke-width="1.2"/>
+<text x="364.5" y="205.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1d2420" text-anchor="middle">LOW · S8</text>
+<text x="500" y="207" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">100</text>
+<text x="620" y="207" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">6.144 × 1500 ÷ 100</text>
+<text x="1060" y="207" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">92.15</text>
+<rect x="30" y="222" width="1040" height="40" rx="6" fill="#f6f8f7" stroke="none" stroke-width="1.2"/>
+<text x="40" y="247" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">CoCl2</text>
+<text x="200" y="247" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">0.000429</text>
+<rect x="330" y="231" width="69" height="22" rx="11.0" fill="#8cc7bd" stroke="none" stroke-width="1.2"/>
+<text x="364.5" y="245.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1d2420" text-anchor="middle">LOW · S9</text>
+<text x="500" y="247" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">0.02</text>
+<text x="620" y="247" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">0.000429 × 1500 ÷ 0.02</text>
+<text x="1060" y="247" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">32.18</text>
+<text x="40" y="287" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">Succinate</text>
+<text x="200" y="287" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">1.65836</text>
+<rect x="330" y="271" width="75" height="22" rx="11.0" fill="#8cc7bd" stroke="none" stroke-width="1.2"/>
+<text x="367.5" y="285.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1d2420" text-anchor="middle">LOW · S10</text>
+<text x="500" y="287" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">40</text>
+<text x="620" y="287" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">1.658 × 1500 ÷ 40</text>
+<text x="1060" y="287" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">62.19</text>
+<rect x="30" y="302" width="1040" height="40" rx="6" fill="#f6f8f7" stroke="none" stroke-width="1.2"/>
+<text x="40" y="327" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">Methanol</text>
+<text x="200" y="327" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">135.397</text>
+<rect x="330" y="311" width="75" height="22" rx="11.0" fill="#0f6e63" stroke="none" stroke-width="1.2"/>
+<text x="367.5" y="325.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">HIGH · S5</text>
+<text x="500" y="327" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">3000</text>
+<text x="620" y="327" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">135.4 × 1500 ÷ 3000</text>
+<text x="1060" y="327" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">67.70</text>
+<text x="40" y="367" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">PQQ</text>
+<text x="200" y="367" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">0.000766</text>
+<rect x="330" y="351" width="75" height="22" rx="11.0" fill="#0f6e63" stroke="none" stroke-width="1.2"/>
+<text x="367.5" y="365.96" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">HIGH · S6</text>
+<text x="500" y="367" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="normal" fill="#1d2420" text-anchor="start">0.035</text>
+<text x="620" y="367" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">0.000766 × 1500 ÷ 0.035</text>
+<text x="1060" y="367" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">32.83</text>
+<text x="40" y="407" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">Water</text>
+<text x="330" y="407" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5b665f" text-anchor="start">tops the robot part up to well_volume − fixed_base_volume</text>
+<text x="1060" y="407" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">739.29</text>
+<line x1="620" y1="430" x2="1070" y2="430" stroke="#1d2420" stroke-width="1"/>
+<text x="620" y="454" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">pipetted by the robot</text>
+<text x="1060" y="454" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">1050.00</text>
+<text x="620" y="480" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#5b665f" text-anchor="start">hand-added after the run (fixed_base_volume)</text>
+<text x="1060" y="480" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="normal" fill="#5b665f" text-anchor="end">450.00</text>
+<text x="620" y="506" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">final well volume</text>
+<text x="1060" y="506" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#1d2420" text-anchor="end">1500.00</text>
+<rect x="1160" y="120" width="90" height="132.0" rx="0" fill="#e8dcb4" stroke="white" stroke-width="1.2"/>
+<text x="1260" y="191.0" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5b665f" text-anchor="start">450 µL by hand</text>
+<rect x="1160" y="553.0597333333334" width="90" height="6.940266666666667" rx="0" fill="#0f6e63" stroke="white" stroke-width="1"/>
+<rect x="1160" y="526.0290666666667" width="90" height="27.03066666666667" rx="0" fill="#2f8f7f" stroke="white" stroke-width="1"/>
+<text x="1260" y="543.5444000000001" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">NH4SO4 92</text>
+<rect x="1160" y="516.5896" width="90" height="9.439466666666666" rx="0" fill="#5aa898" stroke="white" stroke-width="1"/>
+<text x="1260" y="525.3093333333334" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">CoCl2 32</text>
+<rect x="1160" y="498.34720000000004" width="90" height="18.2424" rx="0" fill="#3f86b8" stroke="white" stroke-width="1"/>
+<text x="1260" y="511.46840000000003" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">Succinate 62</text>
+<rect x="1160" y="478.48853333333335" width="90" height="19.858666666666668" rx="0" fill="#7aa9cf" stroke="white" stroke-width="1"/>
+<text x="1260" y="492.41786666666667" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">Methanol 68</text>
+<rect x="1160" y="468.8584" width="90" height="9.630133333333333" rx="0" fill="#b5569a" stroke="white" stroke-width="1"/>
+<text x="1260" y="477.6734666666667" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">PQQ 33</text>
+<rect x="1160" y="252.00000000000003" width="90" height="216.8584" rx="0" fill="#cfe3f0" stroke="white" stroke-width="1"/>
+<text x="1260" y="364.42920000000004" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#1d2420" text-anchor="start">Water 739</text>
+<text x="1205.0" y="108" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d2420" text-anchor="middle">1500 µL</text>
+<text x="40" y="590" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">Tier choice (stock_selection: budget): for each well the engine tries HIGH/LOW combinations and keeps one where every dose is</text>
+<text x="40" y="609" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5b665f" text-anchor="start">≥ min_transfer_volume and the doses fit the budget. Validation then recomputes concentration = Σ(µL × stock) ÷ well_volume for every dose.</text></svg>

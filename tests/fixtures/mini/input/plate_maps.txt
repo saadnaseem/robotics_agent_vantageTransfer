@@ -1,0 +1,14 @@
+Plate layout — seed=42, 1 plates, reserved row(s): B
+
+=== Plate 1 ===
+           1        2        3        4        5        6        7        8        9       10       11       12
+A          .    001.2        .        .        .        .        .        .        .    001.3    002.1        .
+B         B*       B*       B*       B*       B*       B*       B*       B*       B*       B*       B*       B*
+C          .        .        .   ctrl.2        .        .        .        .        .        .        .        .
+D          .        .   ctrl.4        .        .        .        .        .        .   ctrl.3        .        .
+E          .        .        .        .        .        .        .        .        .        .        .        .
+F          .        .        .        .        .        .        .        .        .        .        .    002.2
+G      002.4        .    001.4    001.1        .        .        .        .    002.3        .        .        .
+H          .        .        .   ctrl.1        .        .        .        .        .        .        .        .
+
+Legend: <id6>.r = condition (sample: number suffix; control: name) replicate r; B* = reserved; . = empty

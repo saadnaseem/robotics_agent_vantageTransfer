@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1010" width="1440" height="1010"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b665f"/></marker><marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e63"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d08a1e"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect width="1440" height="1010" fill="white"/><text x="40" y="52" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="bold" fill="#1d2420" text-anchor="start">Wireframe: what each stage reads and writes</text>
+<text x="40" y="80" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#5b665f" text-anchor="start">Every path comes from profiles/media-opt.yaml. Stages talk only through files, so any stage can be rerun on its own (python harness.py run --from &lt;stage&gt;).</text>
+<text x="40" y="122" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">READS</text>
+<text x="450" y="122" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">STAGE  ·  module</text>
+<text x="950" y="122" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5b665f" text-anchor="start">WRITES</text>
+<rect x="40" y="136" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="160" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">experiment.yaml</text>
+<text x="54" y="178" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">profiles/media-opt.yaml</text>
+<text x="54" y="196" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/design.csv · stock_*_S1.csv</text>
+<rect x="450" y="136" width="470" height="82" rx="8" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<circle cx="476" cy="162" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="167" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">1</text>
+<text x="498" y="167" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">config</text>
+<text x="610" y="167" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">validate_config.py</text>
+<text x="476" y="196" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">experiment.yaml mirrors the profile; ranges match the design</text>
+<rect x="950" y="136" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="160" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/config_check.json</text>
+<line x1="420" y1="177.0" x2="447" y2="177.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="177.0" x2="947" y2="177.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="232" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="256" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/design.csv</text>
+<text x="54" y="274" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/stock_high_S1.csv · stock_low_S1.csv</text>
+<text x="54" y="292" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">params: well_volume, fixed_base_volume</text>
+<rect x="450" y="232" width="470" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="476" cy="258" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="263" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">2</text>
+<text x="498" y="263" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">feasibility</text>
+<text x="610" y="263" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">feasibility.py</text>
+<text x="476" y="292" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">per well: HIGH/LOW tier that fits; what cannot fit</text>
+<rect x="950" y="232" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="256" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/design_repair_report.md / .json</text>
+<line x1="420" y1="273.0" x2="447" y2="273.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="273.0" x2="947" y2="273.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="328" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="352" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/design.csv</text>
+<text x="54" y="370" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">layout: replicates, seed,</text>
+<text x="54" y="388" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">        rows_reserved, plate_groups</text>
+<rect x="450" y="328" width="470" height="82" rx="8" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<circle cx="476" cy="354" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="359" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">3</text>
+<text x="498" y="359" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">design</text>
+<text x="610" y="359" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">build_design.py</text>
+<text x="476" y="388" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">randomized wells; controls on every plate</text>
+<rect x="950" y="328" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="352" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">input/design_assigned.csv</text>
+<text x="964" y="370" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">input/plate{k}.csv · plate_maps.txt</text>
+<line x1="420" y1="369.0" x2="447" y2="369.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="369.0" x2="947" y2="369.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="424" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="448" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/plate{k}.csv</text>
+<text x="54" y="466" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">input/stock_high_S1.csv · stock_low_S1.csv</text>
+<rect x="450" y="424" width="470" height="82" rx="8" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<circle cx="476" cy="450" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="455" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">4</text>
+<text x="498" y="455" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">dispense</text>
+<text x="610" y="455" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">run_all_plates.py → media_transfer.py</text>
+<text x="476" y="484" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">µL per well and component; source assignment</text>
+<rect x="950" y="424" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="448" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/transfer_instructions_plate{k}.csv/.xlsx</text>
+<text x="964" y="466" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/stock_S*_final.csv · reservoir_volumes.csv</text>
+<text x="964" y="484" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/flags.csv · run_manifest.json</text>
+<line x1="420" y1="465.0" x2="447" y2="465.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="465.0" x2="947" y2="465.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="520" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="544" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">output/transfer_instructions_plate{k}.csv</text>
+<rect x="450" y="520" width="470" height="82" rx="8" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<circle cx="476" cy="546" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="551" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">5</text>
+<text x="498" y="551" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">optimize</text>
+<text x="610" y="551" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">optimize_transfers.py</text>
+<text x="476" y="580" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">8-channel column actions; relabels source rows</text>
+<rect x="950" y="520" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="544" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/*_plate{k}_optimized.xlsx</text>
+<text x="964" y="562" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/…_all_&lt;tip class&gt;_optimized.xlsx  (one per tip size)</text>
+<line x1="420" y1="561.0" x2="447" y2="561.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="561.0" x2="947" y2="561.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="616" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="640" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">worklists (raw + optimized)</text>
+<text x="54" y="658" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">stock_all_final.csv · design_assigned.csv</text>
+<text x="54" y="676" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">flags.csv</text>
+<rect x="450" y="616" width="470" height="82" rx="8" fill="#fbf0dc" stroke="#d08a1e" stroke-width="1.6"/>
+<circle cx="476" cy="642" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="647" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">6</text>
+<text x="498" y="647" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">validate</text>
+<text x="610" y="647" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">test_worklist.py</text>
+<text x="476" y="676" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">back-calculates every dose; layout + optimizer legality</text>
+<rect x="950" y="616" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="640" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/logs/validate.log</text>
+<line x1="420" y1="657.0" x2="447" y2="657.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="657.0" x2="947" y2="657.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="712" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="736" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">worklists · stock_all_final.csv</text>
+<rect x="450" y="712" width="470" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="476" cy="738" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="743" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">7</text>
+<text x="498" y="743" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">volumes</text>
+<text x="610" y="743" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">check_volumes.py</text>
+<text x="476" y="772" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">reservoir depletion; dense recipes</text>
+<rect x="950" y="712" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="736" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/logs/volumes.log</text>
+<line x1="420" y1="753.0" x2="447" y2="753.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="753.0" x2="947" y2="753.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="808" width="380" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="54" y="832" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1d2420" text-anchor="start">experiment.yaml · output/* · notes/run_log.md</text>
+<rect x="450" y="808" width="470" height="82" rx="8" fill="white" stroke="#b7c0bb" stroke-width="1.6" stroke-dasharray="5 4"/>
+<circle cx="476" cy="834" r="13" fill="#0f6e63" stroke="none" stroke-width="1"/>
+<text x="476" y="839" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="white" text-anchor="middle">8</text>
+<text x="498" y="839" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1d2420" text-anchor="start">dashboard</text>
+<text x="610" y="839" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">dashboard.py</text>
+<text x="476" y="868" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">one static status page</text>
+<rect x="950" y="808" width="450" height="82" rx="8" fill="#e6f2ef" stroke="#8cc7bd" stroke-width="1.2"/>
+<text x="964" y="832" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#0f6e63" text-anchor="start">output/dashboard.html</text>
+<line x1="420" y1="849.0" x2="447" y2="849.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="920" y1="849.0" x2="947" y2="849.0" stroke="#5b665f" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="40" y="910" width="1360" height="92" rx="10" fill="#f6f8f7" stroke="#b7c0bb" stroke-width="1.2"/>
+<text x="60" y="938" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1d2420" text-anchor="start">harness.py wraps all eight</text>
+<text x="60" y="962" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">before: copies output/ to output/archive/&lt;timestamp&gt;/   ·   after: output/run_summary.json, run_history.jsonl, logs/&lt;stage&gt;.log</text>
+<text x="60" y="982" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1d2420" text-anchor="start">verdict: PASS (0) · PASS_WITH_FLAGS (2) · FAIL (1)   ·   status: STALE if any input&#x27;s sha256 changed since the last run</text></svg>

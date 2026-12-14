@@ -1,0 +1,11 @@
+# Edit this file to define the components you want to vary.
+# Required columns: Component, Low Concentration, High Concentration
+# Optional columns: Units (default mM), Max Stock Conc (solubility ceiling), Dilution Factor
+# Lines starting with '#' are ignored. Column order does not matter; header names are case-insensitive.
+Component,Low Concentration,High Concentration,Units,Max Stock Conc,Dilution Factor
+Phosphates,0.1,50,mM,500,1.0
+NH4SO4,1,50,mM,1000,1.0
+CoCl2,0.001,0.5,mM,50,1.0
+Succinate,1,100,mM,600,1.0
+Methanol,1,1500,mM,5000,1.0
+PQQ,0.001,1,uM,100,1.0

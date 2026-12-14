@@ -1,0 +1,434 @@
+# experiment.yaml — the single machine-readable record of THIS experiment/cycle.
+#
+# Read by agents (see CLAUDE.md) and checked by `pipeline/validate_config.py`.
+# Conventions:
+#   - Values with no marker were taken from the repo (code, CSVs, READMEs) — `source:` says where.
+#   - `TODO:`      = unknown; a human must fill it in. Agents must NOT invent these.
+#   - `ASSUMED:`   = best guess recorded so the agent can proceed; human should confirm.
+#   - `enforced_by:` names the check that fails if the value drifts from reality.
+# Schema version bumps when keys are renamed/removed.
+
+schema_version: 1
+last_updated: 2026-10-05
+
+# --------------------------------------------------------------------------- #
+# 1. Experiment identity
+# --------------------------------------------------------------------------- #
+experiment:
+  name: Media Optimization — DEMO (synthetic design)
+  cycle: DBTL3                       # Design–Build–Test–Learn cycle number
+  profile: media-optimization        # profile #1 of the reusable harness (sdd ADR-001)
+  owner: "TODO: your name"
+  objective: >
+    Optimize growth-medium composition by screening a space-filling (Latin-hypercube) design of
+    media recipes in randomized 96-well plates. Readout is Nd (neodymium) uptake measured with the
+    Arsenazo III assay on a plate reader.
+  # objective source: pipeline/experiment_design.md (§6 Arsenazo III calibration), input/07132026_LHS.xlsx
+  organism: "TODO: organism / strain"
+  assay:
+    readout: "Nd concentration via Arsenazo III (absorbance, ~660 nm)"   # abs660 per plate-reader skill
+    calibration: "Per-plate standard curve, 0–20 µM Nd, in reserved row B (added manually)"
+    secondary_readouts: ["TODO: OD600 growth? confirm"]
+    plate_reader: "TODO: instrument model"
+  design_method: "DEMO: 20 synthetic log-space Latin-hypercube recipes (seed 7) + 2 controls — replace input/design.csv with your own design"
+  design_origin_file: "TODO: your design source file"
+  previous_cycles: ["DBTL2 (algorithm + notebook reference: ../DBTL2/)"]
+  next_cycle_inputs: "TODO: describe how plate-reader analysis feeds the DBTL4 design"
+
+# --------------------------------------------------------------------------- #
+# 2. Chemistry — components, units, ranges
+#    Ranges below are the observed min/max in input/design.csv (validator re-checks them).
+#    stock_high / stock_low = concentrations from input/stock_{high,low}_S1.csv.
+# --------------------------------------------------------------------------- #
+concentration_unit: "ASSUMED: mM (confirm; vitamins may be a multiplier/X-fold or µg/L)"
+
+components:            # DEMO: 20 synthetic designs + 2 controls; ranges = observed in input/design.csv
+  - {name: Phosphates, min: 0.878963, max: 25.0, stock_high: 500, stock_low: 50}
+  - {name: NH4SO4, min: 1.634084, max: 50.0, stock_high: 1000, stock_low: 100}
+  - {name: CoCl2, min: 0.000425, max: 0.013521, stock_high: 0.5, stock_low: 0.02}
+  - {name: Succinate, min: 0.887734, max: 23.364152, stock_high: 600, stock_low: 40}
+  - {name: Methanol, min: 0.0, max: 174.07761, stock_high: 3000, stock_low: 1500}
+  - {name: PQQ, min: 0.0, max: 0.001113, stock_high: 0.035, stock_low: 0.0025}
+
+fixed_base:                 # 30 % of the 1500 µL well, hand-loaded AFTER the robot run (user, 2026-12-04)
+  volume_uL: 450
+  composition: "150 µL culture + 150 µL fixed components + 150 µL trace-metal solution"
+fixed_additions:            # hand-loaded, NOT pipetted by the robot; concentrations are calculated for the full 1500 µL
+  - {name: culture,          volume_uL: 150, counted_in_fixed_base: true}
+  - {name: fixed_components, volume_uL: 150, counted_in_fixed_base: true}
+  - {name: trace_metals,     volume_uL: 150, counted_in_fixed_base: true}
+
+dilution:
+  equation: "transfer_vol = target_conc * well_volume / stock_conc   # C1·V1 = C2·V2"
+  stock_selection: "HIGH stock first (smaller volumes); fall back to LOW if HIGH volume < min_transfer_volume"
+  water: "Topped up from s_water reservoir so pipetted volume = well_volume - fixed_base_volume"
+  culture_dosing: "INACTIVE in DBTL3: culture is hand-loaded (100 µL, in fixed_additions); culture_factor is unused because add_culture_to_all_wells=false"
+  feasibility_rule: "every target must be < strongest available stock (checked in build_design.py)"
+  known_edge_risk: >
+    Two separate feasibility limits: (a) every single dose should be >= min_transfer_volume (very low
+    targets rely on the LOW stock, else the transfer is sub-minimum and FLAGGED), and (b) the SUM of
+    doses per well must fit in well_volume - fixed_base_volume. feasibility.py searches stock-tier
+    combinations per well to satisfy (b); wells that still cannot fit are EXCLUDED and FLAGGED.
+    DBTL3 as of 2026-10-05 (fixed_base 10 µL; re-derived on every run by validate_config/feasibility):
+    the legacy rule overflowed 9 conditions; after repair iterations 6 conditions (24 wells) are excluded
+    and 3 conditions have a sub-minimum transfer (12 transfers). Do not rely on these numbers — read output/flags.csv.
+    A proposed uniform scale-down (not applied) is in output/design_repair_report.md.
+
+# --------------------------------------------------------------------------- #
+# 3. Plate & design rules
+# --------------------------------------------------------------------------- #
+design_rules:                       # enforced_by: build_design.py validate(), test_worklist.py check_layout
+  plate_format: 96-well
+  rows: [A, B, C, D, E, F, G, H]
+  columns: 12
+  reserved_rows: [B]                # calibration standards, filled manually later
+  usable_wells_per_plate: 84
+  replicates: 4
+  sample_replicates_same_plate: true
+  controls_on_every_plate: true
+  controls_replicates_per_plate: 4
+  randomization: {method: random.shuffle, seed: 42, reproducible: true}
+  plate_count: auto                 # minimum that fits everything
+  edge_well_policy: "none today (edges can receive conditions) — see open_questions OQ-4"
+  current_design:                   # snapshot; validator re-derives from CSVs
+    samples: 20
+    controls: 2
+    control_ids: [MP_succinate, ctrl_media]
+    plates: 4
+    assigned_wells: 312
+
+# --------------------------------------------------------------------------- #
+# 4. Instrument & labware
+# --------------------------------------------------------------------------- #
+instrument:
+  robot: Hamilton Vantage
+  worklist_format: ".xlsx (loaded into Vantage); .csv is the intermediate"
+  channels: 8
+  channel_mapping: "channel k aspirates source row k and dispenses dest row k (column action)"
+  pipette_ranges_uL:                # from the hand-written notes (docs/workflow_image.jpg)
+    - {tip: "50 µL",   min: 0,   max: 50}
+    - {tip: "300 µL",  min: 50,  max: 300}
+    - {tip: "1000 µL", min: 300, max: 1000}
+  pipette_range_status: "Not yet modelled in optimize_transfers.py (only max_tip_volume=1000 and min=10 are). See open_questions OQ-5."
+  similar_volumes_per_action: "desired: channels in one action should move similar volumes (notes). Not yet enforced."
+  live_control: false               # harness emits files only (sdd non-goal)
+
+limits:                             # mirror of run_all_plates.PARAMS — enforced_by: validate_config.py
+  well_volume_uL: 1500  
+  fixed_base_volume_uL: 450.0  
+  culture_factor: 100
+  min_transfer_volume_uL: 10.0        # below this a transfer is 'sub-minimum': allowed but FLAGGED (user decision 2026-10-05)
+  hard_min_transfer_volume_uL: 1.0    # ASSUMED: never dispense below this; confirm against Vantage liquid class
+  allow_sub_min_transfers: true       # sub-min transfers are less accurate but doable; always flagged
+  stock_selection: budget             # 'budget' = pick stock tiers per well so the doses FIT (feasibility.py); 'greedy' = legacy
+  max_tip_volume_uL: 1000
+  source_well_volume_uL: 200000  
+  dead_volume_uL: 30000  
+  usable_per_source_column_uL: 170000  # = source_well_volume - dead_volume
+  epsilon: 1.0e-6
+  wells_per_plate: 96
+  source_columns: 12
+  add_culture_to_all_wells: false
+
+labware:
+  destination: {name_pattern: "dest_1 in EVERY worklist", format: 96-well, role: "assay/culture plate; row B reserved",
+                note: "each plate-k worklist labels its destination 'dest_1' (assign_dest_plates runs per plate file); the operator must load physical plate k for transfer_instructions_plate{k}_optimized.xlsx"}
+  source_plates:
+    - {name: high_S1, tier: high, seed_file: input/stock_high_S1.csv, columns: 12, behaviour: "12-column reservoir; rows A–H of a column are one source"}
+    - {name: low_S1,  tier: low,  seed_file: input/stock_low_S1.csv,  columns: 12, behaviour: same}
+    - {name: s_water, tier: water, type: reservoir, well: none}
+  reservoirs: "source_layout=reservoir_per_stock: every stock and water is its own 200 mL reservoir (30 mL dead volume, 170 mL usable). Deck names S<id>_<tier>_<component>: S1–S6 HIGH, S7–S12 LOW, S13_water; source well = destination well. Usage is counted over the whole workflow; when a reservoir would drop into its dead volume the next ID (S14, …) is opened for the same stock. Volumes to prepare: output/reservoir_volumes.csv"
+  overflow_rule: "reservoir mode: overflow opens a new numbered reservoir of the same stock (no refill assumed)"
+  depletion_rule: "tracked per (plate, column); usable = source_well_volume - dead_volume; next free column is used when remaining < needed"
+  refill_rule: "assume source columns refilled to full between destination-plate runs"
+  chain_order: "plates must be generated in order 1..N so stock state chains correctly (run_all_plates handles this)"
+
+# --------------------------------------------------------------------------- #
+# 5. Files — inputs, intermediates, outputs
+#    owner: user = hand-maintained; generated = never hand-edit, safe to delete & regenerate
+# --------------------------------------------------------------------------- #
+files:
+  inputs:
+    - path: input/design.csv
+      owner: user
+      required: true
+      schema: "Condition_ID, <component columns…>, is_control(TRUE/FALSE|1/0|yes/no)"
+      rules: ["component columns must exist on a stock plate", "target < strongest stock", "is_control blank = sample"]
+    - path: input/stock_high_S1.csv
+      owner: user
+      required: true
+      schema: "Well, Component, Concentration"
+      note: "single source of truth for high-stock concentrations and well placement"
+    - path: input/stock_low_S1.csv
+      owner: user
+      required: true
+      schema: "Well, Component, Concentration"
+    - path: input/components.csv
+      owner: user
+      required: false
+      schema: "Component, Low Concentration, High Concentration, Units, Max Stock Conc (# comments allowed)"
+      note: "used by plan-stocks (spec 004) and suggest-stocks (spec 003); caps are placeholders today"
+    - path: input/07132026_LHS.xlsx
+      owner: user
+      required: false
+      note: "original LHS design workbook; design.csv derives from it (provenance only)"
+  generated_stage1:
+    - {path: input/design_assigned.csv, schema: "Condition_ID, Plate, Well, Replicate, <components…>"}
+    - {path: "input/plate{k}.csv",      schema: "Well + component targets, one per destination plate"}
+    - {path: input/plate_maps.txt,      schema: "8x12 visual map per plate (row B marked B*)"}
+  generated_stage2:
+    - {path: "output/transfer_instructions_plate{k}.csv",  schema: "Source_Plate, Source_Well, Dest_Plate, Dest_Well, Transfer_Vol"}
+    - {path: "output/transfer_instructions_plate{k}.xlsx", schema: "same, Excel copy"}
+    - {path: "output/stock_{plate}_final.csv",             schema: "Well, Component, Concentration — one deck map per physical source plate"}
+    - {path: output/stock_all_final.csv,                   schema: "Plate, Well, Component, Concentration — all source plates"}
+    - {path: output/run_manifest.json,                     schema: "params, input sha256 fingerprints, per-plate summary, git info"}
+  generated_stage3:
+    - {path: "output/transfer_instructions_plate{k}_optimized.xlsx", note: "LOAD THESE INTO THE HAMILTON"}
+  generated_stock_planning:
+    - {path: "output/stock_plan/", producer: "harness.py plan-stocks", note: "stock_high_S1.csv, stock_low_S1.csv, stock_plan.{csv,md,json} — proposal only"}
+    - {path: "output/stock_proposal/", producer: "harness.py suggest-stocks", note: "same + stock_proposal.{md,json}; output/stock_proposal.csv summary"}
+    - {path: "output/archive_inputs/<timestamp>/", producer: "harness.py adopt-stocks --yes", note: "previous input stock CSVs"}
+  generated_agent_layer:
+    - {path: output/config_check.json, producer: pipeline/validate_config.py}
+    - {path: output/dashboard.html,    producer: pipeline/dashboard.py}
+  never_edit_by_hand: [input/design_assigned.csv, "input/plate*.csv", input/plate_maps.txt, "output/*"]
+
+# --------------------------------------------------------------------------- #
+# 6. Pipeline stages (run from pipeline/)
+# --------------------------------------------------------------------------- #
+pipeline:
+  working_dir: pipeline
+  python: ">= 3.11 (ADR-002; developed on 3.13)"
+  requirements: pipeline/requirements.txt
+  entrypoints:
+    cycle: "python harness.py run        # gated full cycle + verdict (PASS / PASS_WITH_FLAGS / FAIL)"
+    stage_runner: "python run_harness.py --profile ../profiles/media-opt.yaml --stage {1|2|3|validate|feasibility|all}   # spec 001"
+  verdicts: {PASS: 0, FAIL: 1, PASS_WITH_FLAGS: 2}
+  stages:
+    - id: config
+      name: Validate experiment.yaml against the profile
+      command: python validate_config.py
+      success: "exit 0, 'CONFIG OK'"
+    - id: feasibility
+      name: Design feasibility (bounded repair iterations, analysis only)
+      command: python run_harness.py --stage feasibility
+      writes: [output/design_repair_report.md, output/design_repair_report.json]
+      success: "report written; PARTIAL status means wells will be excluded + flagged (never a hard stop)"
+    - id: design
+      name: Stage 1 — design → plate layout
+      command: python run_harness.py --stage 1
+      reads: [input/design.csv, input/stock_high_S1.csv, input/stock_low_S1.csv]
+      writes: [input/design_assigned.csv, "input/plate*.csv", input/plate_maps.txt]
+      success: "'All checks passed.'"
+    - id: dispense
+      name: Stage 2 — worklists + deck maps (+ flags)
+      command: python run_harness.py --stage 2
+      writes: ["output/transfer_instructions_plate*.csv", "output/stock_*_final.csv", output/run_manifest.json, output/flags.csv]
+      success: "'plates clean'; flagged wells/transfers listed in output/flags.csv"
+    - id: optimize
+      name: Stage 3 — 8-channel optimization
+      command: python run_harness.py --stage 3
+      writes: ["output/transfer_instructions_plate*_optimized.xlsx"]
+      success: "files exist for every plate"
+    - id: validate
+      name: Validate worklists (chemistry back-calculation etc.)
+      command: python run_harness.py --stage validate
+      success: "'ALL CHECKS PASSED'"
+    - id: volumes
+      name: Volume / depletion audit
+      command: python check_volumes.py
+      optional: true
+      success: "no wells over budget. NOTE: it always exits 0 — read its output"
+    - id: dashboard
+      name: Build status dashboard
+      command: python dashboard.py
+      writes: [output/dashboard.html]
+  order_is_strict: true
+  rerun_policy: "Any change to design.csv or stock files ⇒ rerun from the 'design' stage. Stages overwrite their outputs but do NOT delete orphans (e.g. a leftover input/plate6.csv or output/stock_high_S2_final.csv from an earlier run) — validate_config.py flags orphan plate*.csv; delete them with the user's OK."
+  archive_before_regenerate: "Before re-running Stage 2, copy output/ to output/archive/<timestamp>/ if any worklist from it may have been run on the robot (no git history exists)."
+  runtime_config: profiles/media-opt.yaml   # what the pipeline RUNS with (spec 001). This file documents/mirrors it; validate_config.py fails on drift.
+  change_a_limit: "edit profiles/media-opt.yaml AND experiment.yaml › limits together (ask first), then `python harness.py check`"
+
+# --------------------------------------------------------------------------- #
+# 7. Validation — objective definition of "good"
+# --------------------------------------------------------------------------- #
+validation:
+  suite: pipeline/test_worklist.py
+  tolerances: {volume_uL: 0.5, concentration_relative: 0.01, absolute: 1.0e-6}
+  checks:
+    - "source integrity (each (plate,column) maps to one component; only known plates + water)"
+    - "dilution feasible (every transfer draws from a stock more concentrated than target)"
+    - "volume conservation (pipetted per well = well_volume - fixed_base_volume)"
+    - "back-calculated concentration within 1% of target"
+    - "zero-target components receive no transfer"
+    - "optimizer relabel invariance (volumes unchanged per dest well/source plate/column)"
+    - "column-move legality (source row == dest row, ≤8 channels, one source column per action)"
+    - "layout sanity (sample reps share a plate n=4; controls 4× on every plate; row B empty)"
+  pass_criteria: "harness verdict PASS (or PASS_WITH_FLAGS with the flags reviewed): test_worklist.py exit 0, every plate clean in run_manifest, validate_config.py exit 0. Excluded wells / sub-min transfers are consistency-checked against output/flags.csv, not hidden."
+  not_covered:
+    - "physical-world errors (wrong plate loaded, clogged tips, evaporation)"
+    - "liquid-class / viscosity accuracy for formate, vitamins stocks"
+    - "back-calculation divides by the NOMINAL well_volume: in an overfilled well the real concentrations are lower (only the volume check catches this)"
+    - "pipette-range selection (see OQ-5)"
+
+failure_triage:                     # the 'determine problem → revise' loop from the sketch
+  - symptom: "build_design.py: component not on any stock plate"
+    owner_stage: components/stocks
+    remedy: "fix component spelling in design.csv or add it to stock_*_S1.csv"
+  - symptom: "build_design.py: target ≥ strongest stock"
+    owner_stage: concentration ranges / stock concentrations
+    remedy: "lower the range or prepare a more concentrated stock; ASK the user"
+  - symptom: "run_all_plates: failed_transfers / over_capacity"
+    owner_stage: volume matrix / stock assignment
+    remedy: "check dose-feasibility; consider a different low stock; more source columns; ASK the user"
+  - symptom: "transfer below min_transfer_volume"
+    owner_stage: stock concentrations
+    remedy: "add an intermediate (lower) stock tier or raise the range floor; ASK the user"
+  - symptom: "engine 'Total volume X exceeds well_volume' / test_worklist 'pipetted/well != well_volume - fixed_base' / validate_config 'volume-infeasible wells' / run_harness Stage 2 N/N plates not clean"
+    owner_stage: design ranges / stock concentrations / well_volume (the design itself is infeasible; regenerating alone will not fix it)
+    remedy: |
+      ORDERED TRIAGE LADDER (do not skip steps; do not hand-edit worklists):
+      1) ANALYZE — run `python pipeline/feasibility.py` (and optionally `check_volumes.py`);
+         read `output/design_repair_report.{md,json}`. Regenerating Stages 1–3 without a change is not a fix.
+      2) CONSTRAINED REPAIR — apply only what is already allowed by profile/params and resolved OQ-7/OQ-9
+         (e.g. budget stock_selection, flagged sub-min, exclude+flag infeasible wells). Do NOT edit
+         design.csv, stock CSVs, or well_volume without asking.
+      3) ASK USER (bundled rounds; do not skip):
+         Round A (lead with this): repair targets/stocks —
+           (a) lower/repair offending targets in design.csv,
+           (b) stronger or additional stock tiers.
+         Round B (only if Round A was applied and Stage 2 / chemistry still fail):
+           (c) raise well_volume / change profile params (scientific tradeoff — only if user OK).
+         Either round may also offer: (d) accept partial run (exclude+flag) or leave fail-loud.
+      4) FAIL LOUD — if repairs still do not clear the problem OR user declines further changes: stop with
+         non-zero exit; never claim ready-for-robot; leave design as-is until the user chooses a fix.
+    refs: "sdd/specs/002-infeasibility-triage/requirements.md"
+  - symptom: "orphan input/plate{k}.csv or output/stock_*_final.csv from an earlier run"
+    owner_stage: design
+    remedy: "ASK, then delete the orphan files and rerun from build_design"
+  - symptom: "test_worklist: back-calculation mismatch"
+    owner_stage: dispense (media_transfer) or stale stock files
+    remedy: "confirm stock CSVs match physical stocks, rerun Stage 2 → 3; never edit worklists by hand"
+  - symptom: "test_worklist: column-move legality fails"
+    owner_stage: optimize
+    remedy: "re-run optimize_transfers.py on the original CSV"
+  - symptom: "validate_config.py drift (YAML ≠ code/CSV)"
+    owner_stage: config
+    remedy: "decide which is right with the user; update the other; log in sdd/product/decisions.md if it is a design change"
+
+# Stock planning (specs 004 + 003). Proposals go to output/; adopting them is an explicit, asked-for step.
+stock_planner:
+  components_file: input/components.csv   # Component, Low/High Concentration, Units, Max Stock Conc (solubility cap)
+  overlap: 1.2              # band overlap at the HIGH/LOW crossover (same as the browser planner)
+  headroom: 0.9             # share of (well_volume − fixed_base) the worst-case corner may use (spec 004)
+  sig_figs: 3               # preparable precision of proposed concentrations
+  max_rounds: 5             # suggest-stocks search rounds before it stops and flags (spec 003)
+  step_factors: [1.25, 1.5, 2, 3]
+  caps_status: "PLACEHOLDERS — Max Stock Conc blank for all components; every proposal is flagged until filled (user, 2026-10-07)"
+
+# Limits on how much a PASS_WITH_FLAGS run may exclude before the harness calls it FAIL (harness.py).
+flag_policy:
+  max_excluded_fraction: 0.25        # share of assigned wells that may be excluded
+  fail_if_control_excluded: true     # a control well excluded ⇒ FAIL (controls anchor cross-plate normalization)
+
+# --------------------------------------------------------------------------- #
+# 8. Autonomy — what the agent may do alone vs must ask
+# --------------------------------------------------------------------------- #
+autonomy:
+  may_do_without_asking:
+    - "run any pipeline stage, validators, and the dashboard"
+    - "run `python harness.py run` (it archives previous outputs first) and regenerate anything in output/ or generated input/ files"
+    - "report a PASS_WITH_FLAGS run — but only with the flags stated up front"
+    - "edit docs, experiment.yaml TODO placeholders only when the user supplies the value"
+  must_ask_first:
+    - "change stock concentrations or add/remove a stock tier (incl. `harness.py adopt-stocks --yes`; plan-stocks / suggest-stocks / adopt-stocks dry run are free)"
+    - "change any hardware limit (volumes, min/max transfer, dead volume, well volume)"
+    - "change design.csv content, replicates, seed, or reserved rows"
+    - "edit pipeline/*.py (engine) — contract-over-code principle"
+    - "declare a worklist 'ready for the robot' when any check failed, a blocks_run question is open, or any TODO touches the run"
+    - "delete orphan files (`harness.py orphans --delete`) or accept flagged wells/sub-min transfers on the user's behalf"
+  never:
+    - "hand-edit worklists, deck maps, or manifest to make a check pass"
+    - "start a live robot run or send instructions to the instrument"
+    - "invent organism, unit, or concentration values marked TODO"
+
+# --------------------------------------------------------------------------- #
+# 9. Provenance & reproducibility
+# --------------------------------------------------------------------------- #
+provenance:
+  manifest: output/run_manifest.json
+  records: [params, "sha256 + mtime of stock and plate inputs", "per-plate summary", "git commit/dirty (if repo)"]
+  seed: 42
+  environment: "pinned in pipeline/requirements.txt (pandas, numpy, openpyxl, python-calamine, PyYAML, pytest)"
+  run_records: [output/run_summary.json, output/run_history.jsonl, "output/logs/<stage>.log", "output/archive/<timestamp>/ (previous outputs, kept 10)"]
+  version_control: "not a git repository today (open_questions OQ-6)"
+  retention: "TODO: data-retention policy (Google Drive My Drive path)"
+
+# --------------------------------------------------------------------------- #
+# 10. Bench checklist — human gate before the robot runs
+# --------------------------------------------------------------------------- #
+bench_checklist:
+  before_run:
+    - "`python harness.py run` verdict is PASS, or PASS_WITH_FLAGS with output/flags.csv and design_repair_report.md reviewed by the scientist"
+    - "EXCLUDED wells (flags.csv) are left EMPTY on the plate and dropped from the analysis; sub-minimum transfers noted"
+    - "source plates built from output/stock_<plate>_final.csv (one per physical plate)"
+    - "source columns filled to source_well_volume (9000 µL) — dead volume 2000 µL per well"
+    - "s_water reservoir filled: total water = sum of s_water rows in the worklists (compute from output/transfer_instructions_plate*.csv; add margin)"
+    - "fixed additions hand-loaded per well (Nd, culture, 10X buffer) — confirm composition vs OQ-11"
+    - "each optimized file targets deck position 'dest_1': physically load plate k for transfer_instructions_plate{k}_optimized.xlsx"
+    - "row B left empty for calibration standards"
+    - "load transfer_instructions_plate{k}_optimized.xlsx matching destination plate k"
+  between_plates: ["refill source columns to full (engine assumes this)"]
+  after_run: ["add Arsenazo III + Nd calibration standards to row B", "record deviations in notes/run_log.md (user-owned; rendered by the dashboard)"]
+
+# --------------------------------------------------------------------------- #
+# 11. Downstream (Test / Learn)
+# --------------------------------------------------------------------------- #
+downstream:
+  test: "plate-reader Arsenazo III absorbance per plate with on-plate standard curve (row B)"
+  learn: "TODO: analysis method + how results update the design / ranges (the 'analysis' arrow in the sketch)"
+  data_cleaning_skill: plate-reader-cleanup
+
+# --------------------------------------------------------------------------- #
+# 12. Dashboard contract (pipeline/dashboard.py)
+# --------------------------------------------------------------------------- #
+dashboard:
+  output: output/dashboard.html
+  statuses: [done, warn, fail, pending]
+  rule: "a stage not yet run, with missing outputs, or older than its inputs shows 'pending'/'stale', never green; overall is DONE only if every required stage is DONE and no blocks_run open question is open; downstream of a FAIL is never green"
+  panels: [overview, stage_status, plate_summary, limits_vs_actual, open_questions, notes]
+  notes_file: notes/run_log.md          # user-owned; dashboard.html is generated and must not be hand-edited
+  notes_placeholder: "No run notes yet — create notes/run_log.md to record deviations"
+
+# --------------------------------------------------------------------------- #
+# 13. Open questions & assumptions (agents: surface these, don't silently resolve)
+# --------------------------------------------------------------------------- #
+open_questions:             # blocks_run: true => the run is NOT ready for the bench while this is open
+  - {id: OQ-2, blocks_run: false, question: "Organism/strain, concentration unit, and units for 'vitamins'. (User: will populate later.)", blocks: "experiment identity", owner: user}
+  - {id: OQ-3, blocks_run: false, question: "Plate-reader model, secondary readouts (OD600?), analysis method for the Learn step. (User: later.)", blocks: "downstream section", owner: user}
+  - {id: OQ-4, blocks_run: false, question: "Edge-well policy (evaporation) — reserve edges or not?", blocks: "design_rules", owner: user}
+  - {id: OQ-5, blocks_run: false, question: "Should the optimizer model 0–50 / 50–300 / 300–1000 µL tip ranges and similar-volume grouping across the 8 channels? (The sketch also wants separate dispensing/optimization agents; single harness here — hand-off contract deferred.)", blocks: "optimize stage", owner: user}
+  - {id: OQ-6, blocks_run: false, question: "Introduce git (and CI) now? Repo is not under version control; the harness auto-archives output/ before each dispense run as a stop-gap.", blocks: "provenance", owner: user}
+  - {id: OQ-8, blocks_run: false, question: "Existing manifest paths pointed at a sibling folder (.../DBTL_ed/); a harness run regenerates them here.", blocks: "provenance", owner: user}
+  - {id: OQ-10, blocks_run: false, question: "hard_min_transfer_volume (1 µL) is an assumption — confirm the smallest volume the Vantage liquid class can dispense.", blocks: "sub-min transfers", owner: user}
+resolved_questions:
+  - {id: OQ-11, answer: "REE campaign: final volume 1500 µL; 450 µL (150 culture + 150 fixed components + 150 trace metals) is hand-loaded INSIDE the 1500 µL after the robot run; the robot pipettes 1050 µL (user, 2026-12-04)"}
+  - {id: OQ-1, answer: "fixed_base_volume = 10 µL (user, 2026-10-05)"}
+  - {id: OQ-7, answer: "Sub-10 µL transfers are not appreciated but doable: allow and FLAG them (user, 2026-10-05)"}
+  - {id: OQ-9, answer: "Try a bounded number of repair iterations (feasibility.py); if wells remain infeasible, EXCLUDE + FLAG them clearly and move on (user, 2026-10-05). Partial passes are expected."}
+assumptions:
+  - "Concentration unit is mM (unconfirmed)."
+  - "Single control (ctrl) in DBTL3; earlier docs mention two controls (ctrl_media, MP_succinate)."
+  - "Stock files describe physical stocks accurately; validator cannot verify the physical world."
+
+# --------------------------------------------------------------------------- #
+# 14. Cross-references
+# --------------------------------------------------------------------------- #
+references:
+  agent_rules: CLAUDE.md
+  run_guide: README.md
+  design_rationale: pipeline/experiment_design.md
+  workflow_sketch: docs/robotics_agent_workflow.md
+  context_plan: docs/agent_context_plan.md
+  product_constitution: sdd/product/mission.md
+  decisions: sdd/product/decisions.md

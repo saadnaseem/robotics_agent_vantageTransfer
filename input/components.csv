@@ -1,0 +1,10 @@
+# Components for stock planning (spec 004/003). Ranges = final in-well concentrations (mM).
+# Ranges: DBTL2 design space (DBTL2/plate_designs_v10_maxprooptblock_long/factors_v10.json).
+# Max Stock Conc = current HIGH stock from stock_high_S1.csv (user choice 2026-12-04): proposals never exceed today's HIGH stocks.
+Component,Low Concentration,High Concentration,Units,Max Stock Conc
+Phosphates,0.5,50,mM,500
+NH4SO4,1,100,mM,1000
+CoCl2,0.0002,0.1,mM,0.5
+Succinate,0.4,150,mM,600
+Methanol,15,500,mM,3000
+PQQ,0.00005,0.005,mM,0.035
